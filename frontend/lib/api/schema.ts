@@ -1383,7 +1383,10 @@ export interface components {
              * @description The accession number of the filing an amendment changes, if known.
              */
             amends: string | null;
-            /** Period Of Report */
+            /**
+             * Period Of Report
+             * @description For a 10-K or 10-Q, the last day of the fiscal period it reports on; an amendment carries its original's. For an 8-K, the date of the earliest event it reports. Never when the filing became public: that's available_at.
+             */
             period_of_report: string | null;
             /**
              * Filing Date

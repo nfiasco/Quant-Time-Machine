@@ -42,7 +42,14 @@ class Filing(Provenance):
     amends: str | None = Field(
         description="The accession number of the filing an amendment changes, if known."
     )
-    period_of_report: date | None
+    period_of_report: date | None = Field(
+        description=(
+            "For a 10-K or 10-Q, the last day of the fiscal period it reports on; an "
+            "amendment carries its original's. For an 8-K, the date of the earliest "
+            "event it reports. Never when the filing became public: that's "
+            "available_at."
+        )
+    )
     filing_date: date = Field(
         description=(
             "For display only: filings accepted after 5:30 PM ET get the next business "
