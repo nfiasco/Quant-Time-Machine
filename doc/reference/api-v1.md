@@ -1,6 +1,6 @@
 # Research API v1: response contract
 
-> **Stories S8.1, S8.2, S4.5, S8.5, S8.3, S8.4, S8.6, S16.4, and S9.6.** Drafted 2026-10-19 as the contract for S9.1's M2 demo page, and implemented in Sprint 2. Sprint 3 added [`GET /v1/fundamentals/{ticker}`](#get-v1fundamentalsticker) (S5.7, 2026-11-01), then [revision history](#get-v1macroseries_idrevisions) (S4.5), [the catalogs](#get-v1catalogseries) (S8.5), and [the snapshot](#get-v1snapshot) (S8.3) on 2026-11-02. Sprint 4 added [the backtest endpoints](#backtests) (S8.4, 2026-11-15), then [caching](#caching) and the generated [TypeScript types](#typescript-types) (S8.6, 2026-11-19). Sprint 5 added [each decision's members](#get-v1backtestsrun_idmembers) (S9.6, 2026-11-23). The API's own docs at `/docs` show the as-of examples below, each labeled with the request that produces it. A test replays every one against the test fixtures, so they can't drift. The backtest examples are from a real run, and its tests check the same shapes on a toy market. To change the contract, update this file and the backend in the same pull request, and tell the frontend.
+> **Stories S8.1, S8.2, S4.5, S8.5, S8.3, S8.4, S8.6, S16.4, S9.6, and S9.4.** Drafted 2026-10-19 as the contract for S9.1's M2 demo page, and implemented in Sprint 2. Sprint 3 added [`GET /v1/fundamentals/{ticker}`](#get-v1fundamentalsticker) (S5.7, 2026-11-01), then [revision history](#get-v1macroseries_idrevisions) (S4.5), [the catalogs](#get-v1catalogseries) (S8.5), and [the snapshot](#get-v1snapshot) (S8.3) on 2026-11-02. Sprint 4 added [the backtest endpoints](#backtests) (S8.4, 2026-11-15), then [caching](#caching) and the generated [TypeScript types](#typescript-types) (S8.6, 2026-11-19). Sprint 5 added [each decision's members](#get-v1backtestsrun_idmembers) (S9.6, 2026-11-23), and documented [a filing's period and amendments](#get-v1filingsticker) for the filing timeline (S9.4, 2026-11-29). The API's own docs at `/docs` show the as-of examples below, each labeled with the request that produces it. A test replays every one against the test fixtures, so they can't drift. The backtest examples are from a real run, and its tests check the same shapes on a toy market. To change the contract, update this file and the backend in the same pull request, and tell the frontend.
 
 ## Conventions
 
@@ -287,6 +287,94 @@ The filing history up to the knowledge time, newest first.
 ```
 
 A company that filed nothing yet gives `data: []` with a reason. SPY, a fund, files no 10-K, 10-Q, or 8-K, so `GET /v1/filings/SPY?as_of=2020-06-05` gives "No 10-K, 10-Q, or 8-K filings from SPDR S&P 500 ETF Trust had been accepted by EDGAR by June 5, 2020, 9:30 AM ET."
+
+#### A filing's period, and amendments
+
+**`period_of_report`** is the last day of the fiscal period a 10-K or 10-Q reports on, such as `2020-03-28` for Apple's fiscal Q2 2020. It is never when the filing became public: that's `available_at`, 33 days later in the first example above. An amendment carries its original's period. For an 8-K it's the date of the earliest event the filing reports. EDGAR occasionally gives a filing's own date instead, as for some of NVIDIA's 2007–2008 10-Qs, and the field can be `null`.
+
+**Amendments** come back only with `include_amendments=true`, each in the order it was accepted, with `amends` naming the filing it changes when EDGAR's record says. The filing timeline (S9.4) asks once per form family, with `limit=1000`: asking for all three families would also bring back a company's 8-Ks, 1,507 of them for Wells Fargo, and run past the limit.
+
+`GET /v1/filings/AAPL?as_of=2021-12-31&form=10-K&include_amendments=true` returns Apple's 10-Ks with an amendment. The 10-K/A is made up in the test data, as its `source_ref` says; its period, September 25, 2021, is its original's, but it became public 81 days after that period ended, against 33 days for the 10-K itself. The 2001 10-K405 counts in the 10-K family, and its time is assumed: EDGAR gave only its date.
+
+```json
+{
+  "knowledge_time": "2021-12-31T09:30:00-05:00",
+  "data_version": "20261019T120000Z",
+  "data": [
+    {
+      "ticker": "AAPL",
+      "cik": 320193,
+      "company_name": "Apple Inc.",
+      "accession_number": "0000320193-21-900001",
+      "form": "10-K/A",
+      "is_amendment": true,
+      "amends": "0000320193-21-000105",
+      "period_of_report": "2021-09-25",
+      "filing_date": "2021-12-15",
+      "available_at": "2021-12-15T16:30:00-05:00",
+      "time_assumed": false,
+      "document_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321900001/amendment.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321900001/0000320193-21-900001-index.htm",
+      "source": "edgar",
+      "source_ref": "made up: a restatement for the restatement tests"
+    },
+    {
+      "ticker": "AAPL",
+      "cik": 320193,
+      "company_name": "Apple Inc.",
+      "accession_number": "0000320193-21-000105",
+      "form": "10-K",
+      "is_amendment": false,
+      "amends": null,
+      "period_of_report": "2021-09-25",
+      "filing_date": "2021-10-29",
+      "available_at": "2021-10-28T18:04:28-04:00",
+      "time_assumed": false,
+      "document_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/0000320193-21-000105-index.htm",
+      "source": "edgar",
+      "source_ref": "0000320193-21-000105"
+    },
+    {
+      "ticker": "AAPL",
+      "cik": 320193,
+      "company_name": "Apple Inc.",
+      "accession_number": "0000320193-20-000096",
+      "form": "10-K",
+      "is_amendment": false,
+      "amends": null,
+      "period_of_report": "2020-09-26",
+      "filing_date": "2020-10-30",
+      "available_at": "2020-10-29T18:06:25-04:00",
+      "time_assumed": false,
+      "document_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019320000096/aapl-20200926.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019320000096/0000320193-20-000096-index.htm",
+      "source": "edgar",
+      "source_ref": "0000320193-20-000096"
+    },
+    {
+      "ticker": "AAPL",
+      "cik": 320193,
+      "company_name": "Apple Inc.",
+      "accession_number": "0000912057-01-544436",
+      "form": "10-K405",
+      "is_amendment": false,
+      "amends": null,
+      "period_of_report": "2001-09-29",
+      "filing_date": "2001-12-21",
+      "available_at": "2001-12-21T23:59:59.999999-05:00",
+      "time_assumed": true,
+      "document_url": "https://www.sec.gov/Archives/edgar/data/320193/000091205701544436/a2066171z10-k405.htm",
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000091205701544436/0000912057-01-544436-index.htm",
+      "source": "edgar",
+      "source_ref": "0000912057-01-544436"
+    }
+  ],
+  "reason": null
+}
+```
+
+The same request with `form=10-Q` lists six 10-Qs and a made-up 10-Q/A, which amends the 10-Q for the quarter ended March 28, 2020 and sits between the 10-Qs accepted on July 30 and April 30, 2020.
 
 ## Endpoints for M3
 
