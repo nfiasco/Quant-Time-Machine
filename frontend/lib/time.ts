@@ -74,6 +74,52 @@ export function parseIsoDate(value: string): EtDate | null {
   return parsed ? { year: parsed.year, month: parsed.month, day: parsed.day } : null;
 }
 
+/** `YYYY-MM-DD`, as the API writes a date, for example `2020-03-28`. */
+export function toIsoDate(date: EtDate): string {
+  return `${date.year}-${pad(date.month)}-${pad(date.day)}`;
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Days from January 1, 1970 to a calendar date, counted on the calendar alone: no clock
+ * or time zone is involved, so a daylight-saving change can't shift it. Charts use it as
+ * a time axis whose unit is one day.
+ */
+export function epochDay(date: EtDate): number {
+  return Date.UTC(date.year, date.month - 1, date.day) / DAY_MS;
+}
+
+/**
+ * Calendar days from one date to another, such as 33 from March 28 to April 30, 2020.
+ * Negative when `to` comes first.
+ */
+export function daysBetween(from: EtDate, to: EtDate): number {
+  return epochDay(to) - epochDay(from);
+}
+
+/** The date `days` days away, across months and years. */
+export function addDays(date: EtDate, days: number): EtDate {
+  const moved = new Date(Date.UTC(date.year, date.month - 1, date.day + days));
+  return { year: moved.getUTCFullYear(), month: moved.getUTCMonth() + 1, day: moved.getUTCDate() };
+}
+
+/** The same day `years` years away. February 29 becomes February 28 in a common year. */
+export function addYears(date: EtDate, years: number): EtDate {
+  const year = date.year + years;
+  const lastDay = new Date(Date.UTC(year, date.month, 0)).getUTCDate();
+  return { year, month: date.month, day: Math.min(date.day, lastDay) };
+}
+
+/**
+ * The ET calendar date of an API timestamp, such as April 30, 2020 for
+ * `2020-04-30T18:03:10-04:00`. The API writes New York time, so it's the first 10
+ * characters.
+ */
+export function etDateOf(timestamp: string): EtDate | null {
+  return parseIsoDate(timestamp.slice(0, 10));
+}
+
 /**
  * The New York wall-clock time of an API timestamp, such as `2020-06-05T08:30:00-04:00`.
  * The API writes every timestamp in New York time with its offset, so the first 16
@@ -98,6 +144,39 @@ export function instantOf(timestamp: string): number {
   if (!fraction) return Date.parse(timestamp);
   const milliseconds = Date.parse(timestamp.replace(fraction[0], `.${fraction[1]}`));
   return milliseconds + Number(`0.${fraction[2]}`);
+}
+
+/**
+ * A label and a caveat for a record whose time is a conservative default rather than a
+ * known time (`time_assumed`, time-model rule 11), or nothing for one whose time is known.
+ * An assumed end of day, 23:59, is shown as "end of day, assumed" instead of a time.
+ */
+export function timeCaveat(record: { available_at: string; time_assumed: boolean }): {
+  timeNote?: string;
+  caveat?: string;
+} {
+  if (!record.time_assumed) return {};
+  const at = etDateTimeOf(record.available_at);
+  if (at && at.hour === 23 && at.minute === 59) {
+    return {
+      timeNote: "end of day, assumed",
+      caveat: "Our source gives no time of day, so this counts from the end of that day.",
+    };
+  }
+  return { caveat: "Our source gives no exact time, so this time is a conservative estimate." };
+}
+
+const DATA_VERSION_PATTERN = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/;
+
+/**
+ * The instant a data version was cut, in milliseconds since the epoch, from its name,
+ * such as `20261101T202624Z`. Null when the name doesn't say.
+ */
+export function dataVersionInstant(version: string | null): number | null {
+  const match = version ? DATA_VERSION_PATTERN.exec(version) : null;
+  if (!match) return null;
+  const [year, month, day, hour, minute, second] = match.slice(1).map(Number);
+  return Date.UTC(year, month - 1, day, hour, minute, second);
 }
 
 /**
@@ -154,7 +233,9 @@ const ET_PARTS = new Intl.DateTimeFormat("en-US", {
 /**
  * The New York wall-clock time of an instant, such as "now". Call it only in the
  * browser after hydration (an effect or event handler): during rendering, the server
- * and the browser would read different clocks.
+ * and the browser would read different clocks. The exception is an instant fixed for
+ * the request in a Server Component, such as the filing timeline's "now" read after
+ * `await connection()`: a Server Component never renders again in the browser.
  */
 export function toEtDateTime(instant: Date): EtDateTime {
   const parts: Record<string, number> = {};
