@@ -48,6 +48,13 @@ export function formatNumber(value: number): string {
   return GROUPED.format(value);
 }
 
+/** A number of days, rounded to whole days: "1 day", "34 days", "1,234 days". */
+export function formatDays(days: number): string {
+  const whole = Math.round(days);
+  const text = `${whole < 0 ? MINUS : ""}${WHOLE.format(Math.abs(whole))}`;
+  return `${text} ${Math.abs(whole) === 1 ? "day" : "days"}`;
+}
+
 /**
  * A macro value: "13.3%" for a series in percent, otherwise the number alone ("133,326"),
  * meant to be shown with the series' units. `null`, a value published as missing, is
