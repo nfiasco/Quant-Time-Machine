@@ -6,13 +6,11 @@
 import { demoMoment } from "@/features/time-machine/example-moment";
 import type { ApiFailure } from "@/lib/api/errors";
 import type { SnapshotParams } from "@/lib/api/snapshot";
+import { TICKER_PATTERN } from "@/lib/companies";
 import { DEFAULT_DECISION_TIME, parseAsOf, toAsOfParam, type EtDateTime } from "@/lib/time";
 
 /** The most companies, and the most series, one snapshot can list (doc/reference/api-v1.md). */
 export const MAX_ENTRIES = 10;
-
-/** Letters and digits, with "." or "-" for a share class (BRK.B, BF-B). */
-export const TICKER_PATTERN = /^[A-Z0-9][A-Z0-9.-]{0,9}$/;
 
 /** FRED and ALFRED series IDs, such as UNRATE. */
 export const SERIES_PATTERN = /^[A-Z0-9][A-Z0-9_]{0,29}$/;
@@ -77,20 +75,6 @@ export const demoQuery: ExplorerQuery = {
  * know the ticker and fails the whole request.
  */
 export const starterSelection = { tickers: ["AAPL"], series: ["UNRATE", "FEDFUNDS"] } as const;
-
-/**
- * The `as_of` the pickers' catalogs are read at: 09:30 ET on the moment's date. Universe
- * membership and tickers change only from an effective date's start, so one time a day
- * gives the same list, and 09:30 always exists, unlike times in the daylight-saving gap.
- */
-export function catalogAsOf(moment: Pick<EtDateTime, "year" | "month" | "day">): string {
-  return toAsOfParam({
-    year: moment.year,
-    month: moment.month,
-    day: moment.day,
-    ...DEFAULT_DECISION_TIME,
-  });
-}
 
 /** A full query for a moment: the §2.3 selection on its own moment, else the starter. */
 export function suggestedQuery(moment: EtDateTime): ExplorerQuery {

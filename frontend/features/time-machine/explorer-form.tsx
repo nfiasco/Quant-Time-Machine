@@ -18,7 +18,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import {
-  catalogAsOf,
   explorerHref,
   validateValues,
   valuesKey,
@@ -27,9 +26,11 @@ import {
   type FieldErrors,
   type ParamName,
 } from "@/features/time-machine/params";
-import type { CompanyOptions, SeriesOptions } from "@/features/time-machine/picker-options";
+import type { SeriesOptions } from "@/features/time-machine/picker-options";
 import { SeriesPicker } from "@/features/time-machine/series-picker";
 import { TickerPicker } from "@/features/time-machine/ticker-picker";
+import { catalogAsOf } from "@/lib/api/catalog";
+import type { CompanyOptions } from "@/lib/companies";
 import { formatEtDateTime, parseIsoDate } from "@/lib/time";
 
 const PARAMS: readonly ParamName[] = ["as_of", "tickers", "series"];

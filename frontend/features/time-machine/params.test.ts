@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   MAX_ENTRIES,
-  catalogAsOf,
   demoQuery,
   explorerHref,
   fieldErrorsFromFailure,
@@ -259,13 +258,6 @@ describe("fieldErrorsFromFailure", () => {
         details: [],
       }),
     ).toEqual({});
-  });
-});
-
-describe("catalogAsOf", () => {
-  it("reads the pickers' catalogs at 09:30 on the date, even for a time in the DST gap", () => {
-    const inTheGap = parseExplorerUrl({ as_of: "2020-03-08T02:30", tickers: "AAPL" }).moment;
-    expect(inTheGap && catalogAsOf(inTheGap)).toBe("2020-03-08T09:30");
   });
 });
 
