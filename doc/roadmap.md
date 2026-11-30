@@ -11,7 +11,7 @@
 - **CISC 499 (Spring 2027):** MCP tools and an AI research assistant that turns questions into structured experiments, plus look-ahead-bias detection, experiment tracking, strategy comparison, and robustness testing.
 - **Ground rule:** the AI translates; deterministic code calculates. Every number comes from tested code, and every input carries the time it became public.
 - **Size:** 16 epics and 104 stories; 69 are P0 for their semester demo. S2.1 (interviews) was removed from scope on November 16. Sprints are two weeks long; Sprint 1 began Monday, September 28, 2026.
-- **Progress:** 43 Done, 3 In progress, 11 In review, and 47 Backlog. The eleven In review stories (S6.7, S7.3–S7.8, S8.4, S8.6, S9.5, and S9.6) are merged; they move to Done at their milestone's reconciliation, M4's, or M5's for S8.6, S9.5, and S9.6.
+- **Progress:** 43 Done, 3 In progress, 12 In review, and 46 Backlog. The twelve In review stories (S6.7, S7.3–S7.8, S8.4, S8.6, S9.4, S9.5, and S9.6) are merged; they move to Done at their milestone's reconciliation, M4's, or M5's for S8.6, S9.4, S9.5, and S9.6.
 - **Next delivery work:** the revision viewer (S9.3), whose chart library D8 has settled, the methodology page (S9.7), the performance baseline, the first usability test, and the demo (M5). Accounts (E16) wait for the team's decision ([planning record](project/planning.md)).
 - **Public demo constraint:** raw Tiingo prices remain disabled on the deployed API pending display rights. The [landing-page example](#s98-public-landing-page) is static; it is not the live explorer.
 
@@ -90,7 +90,7 @@ Set on November 16, 2026 (S2.4). The [evaluation plan](research/evaluation-plan.
 | Data | Six macro series with vintages and release times; filing histories and identities; XBRL metrics, quarter derivation/restatements; raw-price ingestion, corporate actions, total returns, and 50-company universe v1 | Optional catalog, bulk-data, and universe expansion later. *Nov 17:* the configurable delisting rule and the coverage reports (S6.7) are in review |
 | API | `/v1` prices, macro/revisions, filings/latest, fundamentals, snapshot, and catalog routes, with OpenAPI examples and tests | None. *Nov 16:* run submission, background runs, and the results and audit endpoints (S8.4) are in review. *Nov 19:* generated TypeScript types and the cache of as-of answers (S8.6) are in review |
 | Backtester | Experiment spec v1, JSON Schema, decision/fill schedule, and total-return utilities | Simulation loop, signal calculations, portfolios/costs, performance metrics, run records, audit, and canonical end-to-end run (S7.3–S7.8) |
-| Web | [Public landing page](#s98-public-landing-page), app shell, dashboard health check, initial builder form/preset/validation, and sign-in/sign-up UI | Methodology and real accounts. Most planned routes still render placeholders. *Nov 10:* the live Time Machine explorer (S9.2) is merged. *Nov 19:* the catalog-backed builder, which runs what it builds and shows the run's progress on its own page (S9.5), is in review. *Nov 24:* the results page (S9.6), with the equity curve, metrics, assumptions, warnings, and a drill-down into each rebalance's members and audit, is in review. |
+| Web | [Public landing page](#s98-public-landing-page), app shell, dashboard health check, initial builder form/preset/validation, and sign-in/sign-up UI | Methodology and real accounts. Most planned routes still render placeholders. *Nov 10:* the live Time Machine explorer (S9.2) is merged. *Nov 19:* the catalog-backed builder, which runs what it builds and shows the run's progress on its own page (S9.5), is in review. *Nov 24:* the results page (S9.6), with the equity curve, metrics, assumptions, warnings, and a drill-down into each rebalance's members and audit, is in review. *Nov 29:* the company filing timeline (S9.4), each 10-K and 10-Q's period end against its acceptance time, with its lag and amendments beside it, is in review. |
 | Accounts | Supabase CLI configuration and auth forms exist | Hosted setup record, migrations, RLS, token verification, real sessions, saved experiments, privacy/account deletion (E16) |
 | Deployment | Railway API and persisted universe-v1 store; Vercel production points to it; upload script and post-deploy smoke workflow are committed | Background-run recovery and resource sizing wait for S8.4; raw-price display remains restricted |
 | Validation | 713 backend tests pass in an isolated export of the audited commit; 52 network/local-data cases are excluded. Committed CI and deployment smoke runs are green. | This does not establish a completed backtester, frontend automated test suite, usability evidence, or account security. |
@@ -696,7 +696,7 @@ Every story in one table. Verified contributors are listed for completed stories
 | [S9.1](#s91-app-shell-and-api-client) | App shell and API client | E9 | P0 | S | 2 | M2 | ✅ Done | [#148](https://github.com/nfiasco/Quant-Time-Machine/issues/148) | [ariudel](https://github.com/ariudel), [nfiasco](https://github.com/nfiasco) |
 | [S9.2](#s92-time-machine-explorer) | Time Machine explorer | E9 | P0 | L | 3 | M3 | ✅ Done | [#35](https://github.com/nfiasco/Quant-Time-Machine/issues/35) | [nfiasco](https://github.com/nfiasco) |
 | [S9.3](#s93-macro-revision-viewer) | Macro revision viewer | E9 | P1 | M | 4 | M4 | Backlog | [#149](https://github.com/nfiasco/Quant-Time-Machine/issues/149) | See issue |
-| [S9.4](#s94-company-filing-timeline) | Company filing timeline | E9 | P2 | M | 5 | M5 | Backlog | [#150](https://github.com/nfiasco/Quant-Time-Machine/issues/150) | See issue |
+| [S9.4](#s94-company-filing-timeline) | Company filing timeline | E9 | P2 | M | 5 | M5 | In review | [#150](https://github.com/nfiasco/Quant-Time-Machine/issues/150) | See issue |
 | [S9.5](#s95-backtest-builder) | Backtest builder | E9 | P0 | L | 5 | M5 | In review | [#33](https://github.com/nfiasco/Quant-Time-Machine/issues/33) | See issue |
 | [S9.6](#s96-backtest-results-page) | Backtest results page | E9 | P0 | L | 5 | M5 | In review | [#34](https://github.com/nfiasco/Quant-Time-Machine/issues/34) | See issue |
 | [S9.7](#s97-methodology-page) | Methodology page | E9 | P1 | S | 5 | M5 | Backlog | [#151](https://github.com/nfiasco/Quant-Time-Machine/issues/151) | See issue |
@@ -2327,7 +2327,7 @@ Next.js 16 has breaking changes from older versions. Check the docs bundled in `
 
 #### S9.4 Company filing timeline
 
-**Priority:** P2 · **Size:** M · **Sprint:** 5 · **Milestone:** M5 · **Area:** web · **Depends on:** S8.2 · **Reqs:** FR-W3 · **Status:** Backlog
+**Priority:** P2 · **Size:** M · **Sprint:** 5 · **Milestone:** M5 · **Area:** web · **Depends on:** S8.2 · **Reqs:** FR-W3 · **Status:** In review
 
 **Story:** As a student researcher, I want to see the gap between a quarter's end and its filing, so that I understand why period dates can't stand in for publication dates.
 
@@ -2338,10 +2338,68 @@ Next.js 16 has breaking changes from older versions. Check the docs bundled in `
 
 **Tasks**
 
-- [ ] Build the timeline component
-- [ ] Calculate the lag
+- [x] Build the timeline component: [`timeline-chart.tsx`](../frontend/features/filings/timeline-chart.tsx), with Recharts through shadcn's `chart` (D8). Each 10-K and 10-Q is a row, newest first, from its period end (a hollow square) to EDGAR's acceptance (a filled mark), with its form and lag beside it. Rows come two years at a time, with T marked.
+  - Amendments are flagged three ways:
+    - a diamond and a dotted line on the chart
+    - an "Amendment" badge in the table
+    - notes that link each one to its original and back ("Amends the 10-K accepted Oct 27, 2009, 4:18 PM ET")
+
+    An amendment carries its original's period, so it's drawn just above it ([`timeline.ts`](../frontend/features/filings/timeline.ts)).
+  - The page asks `GET /v1/filings/{ticker}` once per family (10-K and 10-Q, with amendments) at T, which is now unless `as_of` says otherwise. `until` picks the two years drawn, and Earlier and Later move it without changing T: most tickers aren't known before 2005, so moving T back would end in a 404.
+  - Every company in the Time Machine links to its filing timeline at the same T.
+- [x] Calculate the lag: calendar days from `period_of_report` to the ET date of `available_at` ([`timeline.ts`](../frontend/features/filings/timeline.ts)). It shows in each row's notes ("Published 33 days after the quarter ended"), and as the median and range per family over every filing known at T ([`lags.ts`](../frontend/features/filings/lags.ts)).
+  - A period of report on or after the day of acceptance is an EDGAR quirk, found in 19 filings, such as NVIDIA's 2007–2008 10-Qs. Such a filing has no lag: it's left out of the medians, with a note.
+  - The API's contract now says what `period_of_report` is, and documents a filing history with its amendments ([api-v1.md](reference/api-v1.md#a-filings-period-and-amendments)). These are two examples the backend replays against its fixtures, which the frontend's tests use.
 
 **Progress evidence (2026-11-08):** No implementation or completion evidence for these acceptance criteria is present in the audited commit. This remains planned work.
+
+**Progress evidence (2026-11-29):** The filing timeline is live at `/filings`. Checked in the browser against a local API on the real store (data version 20261111T030742Z):
+
+- **Apple now.**
+  - 134 10-Ks and 10-Qs since 1993:
+    - the 98 10-Qs became public a median of 33 days after their quarters ended (24 to 181)
+    - the 32 10-Ks a median of 36 days after their fiscal years ended (30 to 90)
+    - the 4 amendments 30 to 121 days after their periods ended
+  - The two years before T show seven filings, each published 34 days after its period ended and accepted at about 6:01 AM ET, with T at the right.
+- **An amendment beside its original.**
+  - At `as_of=2010-02-01`, Apple's FY2009 10-K/A sits above its 10-K. The 10-K/A was accepted at 4:25 PM ET on January 25, 2010, 121 days after the fiscal year ended; the 10-K came 31 days after.
+  - The 10-Q/A for the quarter ended March 28, 2009 (30 days) sits above its 10-Q (26 days).
+  - Each row's notes name the other.
+  - At `as_of=2007-01-01`, NVIDIA's 2006 restatement shows a 10-Q 122 days after its quarter ended, a 10-Q/A after 213 days, and a 10-K/A after 304.
+- **Lags that can't be measured, and assumed times.**
+  - At `as_of=2009-01-01`, five of NVIDIA's eight filings give their own acceptance date as their period of report. They say so and stay out of the medians.
+  - Apple's 1997–1998 filings have only a date from EDGAR, so each says its time is assumed: the end of that day.
+- **States.**
+  - SPY gives the API's two reasons.
+  - Facebook gives the 404 sentence by the company field at May 17, 2012; at May 21, nothing filed yet; at August 15, one 10-Q and the 10-K's reason.
+  - Celgene at the default T gives the 404, with a hint to choose an earlier moment; at November 1, 2019, it gives its timeline.
+  - A list of tickers, a moment after now, and a time zone in `as_of` each make an invalid link. An unreadable `until` falls back to the default window, with a note.
+- **Windows and the Time Machine.**
+  - Earlier and Later keep T and the scroll position, and skip empty windows. A window before T says T is after it.
+  - From the Time Machine's June 5, 2020 view, Apple's "Filing timeline" opens at T = 9:30 AM ET that day, with the April 30 10-Q (33 days) on top, and Back returns.
+- **Layout.**
+  - 375, 768, and 1280 px wide, in dark and light, with no sideways scrolling of the page.
+  - On a phone, the chart scrolls in its own region and opens at the newest end; the table scrolls in its own container.
+  - No console errors.
+- **Tests.**
+  - 311 Vitest tests, 59 of them new, on the API's documented filing examples. They cover:
+    - the lags and their order, and amendments linked both ways
+    - a 10-K405 in the 10-K family, with its assumed time
+    - the windows and their links, and the chart's axis and T
+    - the medians and their wording
+    - a filing accepted after T, left out
+  - 1,321 backend tests, 5 of them new: the two new examples replay against the fixtures and are cached like every documented as-of request, and a test pins that an amendment carries its original's period.
+  - `npm run lint`, `format:check`, `api:types:check`, and `build` pass, as do ruff's checks.
+- **Not done.**
+  - Nobody else has reviewed it, and it was checked only against a local API.
+  - The company picker suggests the universe at the page's T, not at a date being typed, though any ticker can be typed.
+  - 8-Ks aren't drawn, including the earnings releases that come before a 10-Q.
+  - Three features now have their own copy of the API-failure messages; sharing them is left for later.
+
+Evidence:
+- `frontend/features/filings/`: `timeline.ts`, `lags.ts`, `params.ts`, `timeline-chart.tsx`, `timeline-marks.tsx`, `timeline-card.tsx`, `filings-table.tsx`, `lag-summary.tsx`, `filings-results.tsx`, `filings-form.tsx`, `company-picker.tsx`, `window-nav.tsx`, and their tests
+- `frontend/app/(app)/filings/page.tsx`, `frontend/lib/filings.ts`, `frontend/lib/companies.ts`, `frontend/lib/api/filings.ts`, `frontend/lib/time.ts`, `frontend/features/time-machine/snapshot-results.tsx`
+- `backend/app/api/examples.py`, `backend/app/api/filings.py`, `backend/tests/test_api_filings.py`, `doc/reference/api-v1.md`
 
 **GitHub:** [#150](https://github.com/nfiasco/Quant-Time-Machine/issues/150) · **Parent epic:** [#15](https://github.com/nfiasco/Quant-Time-Machine/issues/15)
 

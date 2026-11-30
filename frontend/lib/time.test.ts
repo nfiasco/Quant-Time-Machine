@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addDays,
+  addYears,
+  dataVersionInstant,
+  daysBetween,
+  epochDay,
+  etDateOf,
   etDateTimeOf,
   formatEtDateTime,
   formatEtMonth,
@@ -8,7 +14,9 @@ import {
   instantOf,
   parseAsOf,
   parseIsoDate,
+  timeCaveat,
   toAsOfParam,
+  toIsoDate,
 } from "@/lib/time";
 
 describe("parseAsOf", () => {
@@ -107,5 +115,93 @@ describe("formatEtMonth", () => {
   it("names a month in three letters, for an axis", () => {
     expect(formatEtMonth({ year: 2020, month: 6, day: 1 })).toBe("Jun 2020");
     expect(formatEtMonth({ year: 2010, month: 1, day: 4 })).toBe("Jan 2010");
+  });
+});
+
+const date = (value: string) => {
+  const parsed = parseIsoDate(value);
+  if (!parsed) throw new Error(`not a date: ${value}`);
+  return parsed;
+};
+
+describe("daysBetween", () => {
+  it("counts calendar days, as a filing's lag (time-model rule 5)", () => {
+    // Apple's fiscal Q2 2020 ended March 28; its 10-Q was accepted on April 30.
+    expect(daysBetween(date("2020-03-28"), date("2020-04-30"))).toBe(33);
+    expect(daysBetween(date("2019-12-28"), date("2020-01-28"))).toBe(31);
+  });
+
+  it("isn't shifted by daylight saving time or leap days", () => {
+    expect(daysBetween(date("2020-03-07"), date("2020-03-09"))).toBe(2);
+    expect(daysBetween(date("2020-10-31"), date("2020-11-02"))).toBe(2);
+    expect(daysBetween(date("2020-02-28"), date("2020-03-01"))).toBe(2);
+  });
+
+  it("is negative when the second date comes first", () => {
+    expect(daysBetween(date("2020-04-30"), date("2020-03-28"))).toBe(-33);
+  });
+});
+
+describe("epochDay", () => {
+  it("counts days from January 1, 1970", () => {
+    expect(epochDay(date("1970-01-01"))).toBe(0);
+    expect(epochDay(date("1970-01-02"))).toBe(1);
+    expect(epochDay(date("1969-12-31"))).toBe(-1);
+  });
+});
+
+describe("addDays and addYears", () => {
+  it("move across months and years", () => {
+    expect(addDays(date("2019-12-31"), 1)).toEqual(date("2020-01-01"));
+    expect(addDays(date("2020-03-01"), -1)).toEqual(date("2020-02-29"));
+    expect(addYears(date("2021-12-31"), -2)).toEqual(date("2019-12-31"));
+  });
+
+  it("turn February 29 into February 28 in a common year", () => {
+    expect(addYears(date("2024-02-29"), -2)).toEqual(date("2022-02-28"));
+    expect(addYears(date("2022-02-28"), 2)).toEqual(date("2024-02-28"));
+    expect(addYears(date("2020-02-29"), 4)).toEqual(date("2024-02-29"));
+  });
+});
+
+describe("toIsoDate", () => {
+  it("writes a date the way the API does", () => {
+    expect(toIsoDate({ year: 2001, month: 9, day: 29 })).toBe("2001-09-29");
+  });
+});
+
+describe("etDateOf", () => {
+  it("is the ET date of an API timestamp, even an assumed end of day", () => {
+    expect(etDateOf("2020-04-30T18:03:10-04:00")).toEqual(date("2020-04-30"));
+    expect(etDateOf("2001-12-21T23:59:59.999999-05:00")).toEqual(date("2001-12-21"));
+    expect(etDateOf("yesterday")).toBeNull();
+  });
+});
+
+describe("timeCaveat", () => {
+  it("says an assumed end of day counts from the end of that day", () => {
+    expect(
+      timeCaveat({ available_at: "2001-12-21T23:59:59.999999-05:00", time_assumed: true }),
+    ).toEqual({
+      timeNote: "end of day, assumed",
+      caveat: "Our source gives no time of day, so this counts from the end of that day.",
+    });
+  });
+
+  it("calls another assumed time a conservative estimate, and a known time nothing", () => {
+    expect(timeCaveat({ available_at: "2004-07-02T11:05:24-04:00", time_assumed: true })).toEqual({
+      caveat: "Our source gives no exact time, so this time is a conservative estimate.",
+    });
+    expect(timeCaveat({ available_at: "2020-04-30T18:03:10-04:00", time_assumed: false })).toEqual(
+      {},
+    );
+  });
+});
+
+describe("dataVersionInstant", () => {
+  it("reads the instant a data version was cut from its name", () => {
+    expect(dataVersionInstant("20261111T030742Z")).toBe(Date.UTC(2026, 10, 11, 3, 7, 42));
+    expect(dataVersionInstant("bogus")).toBeNull();
+    expect(dataVersionInstant(null)).toBeNull();
   });
 });

@@ -5,6 +5,8 @@ import type {
   BacktestSubmitted,
   CatalogCompany,
   CatalogSeries,
+  Filing,
+  FormFamily,
   GetPath,
   GetResponse,
   PostBody,
@@ -24,6 +26,7 @@ describe("GetResponse", () => {
     expectTypeOf<GetResponse<"/v1/snapshot">["data"]>().toEqualTypeOf<Snapshot>();
     expectTypeOf<GetResponse<"/v1/catalog/series">["data"]>().toEqualTypeOf<CatalogSeries[]>();
     expectTypeOf<GetResponse<"/v1/catalog/companies">["data"]>().toEqualTypeOf<CatalogCompany[]>();
+    expectTypeOf<GetResponse<"/v1/filings/{ticker}">["data"]>().toEqualTypeOf<Filing[]>();
   });
 
   it("is an envelope for a data route", () => {
@@ -51,5 +54,11 @@ describe("PostResponse and PostBody", () => {
     expectTypeOf<"/v1/backtests">().toExtend<PostPath>();
     expectTypeOf<"/v1/backtests/{run_id}">().not.toExtend<PostPath>();
     expectTypeOf<"/v1/snapshot">().not.toExtend<PostPath>();
+  });
+});
+
+describe("FormFamily", () => {
+  it("is the filings endpoints' form parameter", () => {
+    expectTypeOf<FormFamily>().toEqualTypeOf<"10-K" | "10-Q" | "8-K">();
   });
 });

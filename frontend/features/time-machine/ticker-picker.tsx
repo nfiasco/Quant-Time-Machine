@@ -15,8 +15,8 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
 import { loadCompanyOptions } from "@/features/time-machine/actions";
-import { MAX_ENTRIES, TICKER_PATTERN } from "@/features/time-machine/params";
-import type { CompanyOptions } from "@/features/time-machine/picker-options";
+import { MAX_ENTRIES } from "@/features/time-machine/params";
+import { TICKER_PATTERN, matchCompany, type CompanyOptions } from "@/lib/companies";
 import { formatEtDate, parseAsOf } from "@/lib/time";
 
 type TickerPickerProps = {
@@ -220,23 +220,4 @@ export function TickerPicker({
       ) : null}
     </div>
   );
-}
-
-/**
- * How well a suggestion matches the search, for cmdk (0 hides it). Stricter than cmdk's
- * fuzzy default, which matched "spy" to "Wells Fargo & Company": a ticker matches from
- * its start, and a name from the start of one of its words.
- */
-function matchCompany(value: string, search: string, keywords?: string[]): number {
-  const query = search.trim().toLowerCase();
-  if (!query) return 1;
-  const ticker = value.toLowerCase();
-  if (ticker === query) return 1;
-  if (ticker.startsWith(query)) return 0.9;
-  const words = (keywords ?? [])
-    .join(" ")
-    .toLowerCase()
-    .split(/[^a-z0-9&.]+/);
-  if (words.some((word) => word.startsWith(query))) return 0.7;
-  return (keywords ?? []).join(" ").toLowerCase().includes(query) ? 0.4 : 0;
 }

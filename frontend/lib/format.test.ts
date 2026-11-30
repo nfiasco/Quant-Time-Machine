@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatBps,
+  formatDays,
   formatMacroValue,
   formatNumber,
   formatPercent,
@@ -111,5 +112,16 @@ describe("formatPercent with two decimals", () => {
   it("keeps a small monthly rate apart", () => {
     expect(formatPercent(0.00339428419321, { signed: true, decimals: 2 })).toBe("+0.34%");
     expect(formatPercent(-0.00004, { signed: true, decimals: 2 })).toBe("0.00%");
+  });
+});
+
+describe("formatDays", () => {
+  it("writes whole days, with day for one", () => {
+    expect(formatDays(0)).toBe("0 days");
+    expect(formatDays(1)).toBe("1 day");
+    expect(formatDays(34)).toBe("34 days");
+    expect(formatDays(1234)).toBe("1,234 days");
+    expect(formatDays(32.5)).toBe("33 days");
+    expect(formatDays(-1)).toBe("−1 day");
   });
 });

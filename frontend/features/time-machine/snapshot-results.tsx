@@ -1,10 +1,20 @@
-import { CodeIcon, DatabaseIcon, EyeOffIcon, TriangleAlertIcon } from "lucide-react";
+import Link from "next/link";
+import { CodeIcon, DatabaseIcon, EyeOffIcon, FileTextIcon, TriangleAlertIcon } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { CopyLinkButton } from "@/features/time-machine/copy-link-button";
 import { KnowledgeHorizon } from "@/features/time-machine/knowledge-horizon";
 import type { EntityHorizon, SnapshotView } from "@/features/time-machine/snapshot-events";
+import { filingsHref } from "@/lib/filings";
 import { formatEtDateTime, type EtDateTime } from "@/lib/time";
 
 type SnapshotResultsProps = {
@@ -163,6 +173,17 @@ function EntityCard({ entity, moment }: { entity: EntityHorizon; moment: EtDateT
         </CardTitle>
         {entity.facts.length > 0 ? (
           <CardDescription className="text-xs">{entity.facts.join(" · ")}</CardDescription>
+        ) : null}
+        {entity.kind === "company" ? (
+          <CardAction>
+            {/* The company's 10-Ks and 10-Qs at the same T, period ends against acceptance. */}
+            <Button asChild variant="ghost" size="xs">
+              <Link href={filingsHref({ ticker: entity.code, moment })}>
+                <FileTextIcon data-icon="inline-start" />
+                Filing timeline<span className="sr-only"> of {entity.code} at T</span>
+              </Link>
+            </Button>
+          </CardAction>
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">

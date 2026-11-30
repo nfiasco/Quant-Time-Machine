@@ -60,6 +60,13 @@ export type V1Response<T> = KnowledgeTime & { data: T; reason: string | null };
 export type MacroObservation = Schemas["MacroObservation"];
 export type PriceBar = Schemas["PriceBar"];
 export type Filing = Schemas["Filing"];
+/**
+ * A form family the filings endpoints take: "10-K" (with 10-K405 and 10-KT), "10-Q"
+ * (with 10-QT), or "8-K". Amendments, such as a 10-Q/A, belong to their form's family.
+ */
+export type FormFamily = NonNullable<
+  NonNullable<paths["/v1/filings/{ticker}"]["get"]["parameters"]["query"]>["form"]
+>;
 export type Fundamental = Schemas["Fundamental"];
 
 export type CatalogSeries = Schemas["CatalogSeries"];

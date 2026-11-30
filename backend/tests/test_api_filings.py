@@ -19,6 +19,8 @@ FY2020_10K = "0000320193-20-000096"
 FY2001_10K405 = "0000912057-01-544436"
 AMENDED_Q2 = "0000320193-20-900001"  # made up, for the amendment tests
 NEWEST_10Q = "0000320193-21-000065"  # fiscal Q3 2021: the newest real 10-Q here
+FY2021_10K = "0000320193-21-000105"
+AMENDED_FY2021 = "0000320193-21-900001"  # made up, for the restatement tests
 
 
 def latest(client: TestClient, ticker: str = "AAPL", **params: str) -> Any:
@@ -103,6 +105,19 @@ def test_amendments_count_only_when_asked_for(client: TestClient) -> None:
         amended["is_amendment"],
         amended["amends"],
     ) == (AMENDED_Q2, "10-Q/A", True, Q2)
+
+
+def test_an_amendment_carries_its_originals_period(client: TestClient) -> None:
+    # The filing timeline (S9.4) draws an amendment beside its original by this period.
+    response = client.get(
+        "/v1/filings/AAPL",
+        params={"as_of": "2021-12-31", "form": "10-K", "include_amendments": "true"},
+    )
+    filings = {f["accession_number"]: f for f in response.json()["data"]}
+    amendment, original = filings[AMENDED_FY2021], filings[FY2021_10K]
+
+    assert amendment["amends"] == FY2021_10K
+    assert amendment["period_of_report"] == original["period_of_report"] == "2021-09-25"
 
 
 def test_facebook_had_no_10q_right_after_its_ipo(client: TestClient) -> None:

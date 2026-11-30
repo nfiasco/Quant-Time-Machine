@@ -4,7 +4,6 @@ import { demoMoment } from "@/features/time-machine/example-moment";
 import { ExplorerEmpty } from "@/features/time-machine/explorer-empty";
 import { ExplorerForm } from "@/features/time-machine/explorer-form";
 import {
-  catalogAsOf,
   explorerHref,
   fieldErrorsFromFailure,
   parseExplorerUrl,
@@ -12,14 +11,15 @@ import {
   valuesKey,
   type ExplorerUrl,
 } from "@/features/time-machine/params";
-import { toCompanyOptions, toSeriesOptions } from "@/features/time-machine/picker-options";
+import { toSeriesOptions } from "@/features/time-machine/picker-options";
 import { buildSnapshotView, type SnapshotView } from "@/features/time-machine/snapshot-events";
 import { SnapshotFailure } from "@/features/time-machine/snapshot-failure";
 import { SnapshotResults } from "@/features/time-machine/snapshot-results";
-import { getCatalogCompanies, getCatalogSeries } from "@/lib/api/catalog";
+import { catalogAsOf, getCatalogCompanies, getCatalogSeries } from "@/lib/api/catalog";
 import { apiUrl } from "@/lib/api/client";
 import { settle } from "@/lib/api/errors";
 import { getSnapshot, snapshotPath } from "@/lib/api/snapshot";
+import { toCompanyOptions } from "@/lib/companies";
 import { formatEtDateTime } from "@/lib/time";
 
 export const metadata = routeMetadata(routes.timeMachine);

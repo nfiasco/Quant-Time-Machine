@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/api/client";
 import type { GetResponse } from "@/lib/api/types";
+import { DEFAULT_DECISION_TIME, toAsOfParam, type EtDate } from "@/lib/time";
 
 // The catalogs (S8.5). Call them from the server, like every v1 endpoint: the API's CORS
 // lets browsers in only from localhost:3000 and the production site. Like the snapshot, they
@@ -7,6 +8,21 @@ import type { GetResponse } from "@/lib/api/types";
 // "Caching"), and the signals change only when the API is deployed.
 
 const asOfQuery = (asOf: string) => new URLSearchParams({ as_of: asOf }).toString();
+
+/**
+ * The `as_of` a picker reads the company catalog at for a moment: 09:30 ET on its date.
+ * Universe membership and tickers change only from an effective date's start, so one time
+ * a day gives the same list, and 09:30 always exists, unlike times in the daylight-saving
+ * gap.
+ */
+export function catalogAsOf(moment: EtDate): string {
+  return toAsOfParam({
+    year: moment.year,
+    month: moment.month,
+    day: moment.day,
+    ...DEFAULT_DECISION_TIME,
+  });
+}
 
 /**
  * The members of each universe at a moment, under the tickers and names they used then,
