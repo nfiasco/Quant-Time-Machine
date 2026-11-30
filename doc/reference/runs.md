@@ -337,7 +337,7 @@ A folder is written whole or not at all: the files are written beside it, then m
 - **The audit covers what views returned.** The catalogs' coverage reads return date ranges, not rows, and aren't logged. The engine doesn't use them.
 - **A `-dirty` git SHA** says the code had uncommitted changes, not what they were.
 - **Runs aren't tied to a user yet,** and two people who run the same spec on the same data share one folder. Accounts and the run registry come with S13.1.
-- **The deployed server can't save runs yet.** Its user can only read the volume, so `POST /v1/backtests` answers 503 `runs_unavailable` there until `/data/runs` is made writable: a one-time step in [hosting](hosting.md#next-steps).
+- **The deployed server keeps its runs on its volume,** at `/data/runs`, which belongs to the server's user ([hosting](hosting.md#next-steps)). A store upload leaves them alone, but nothing copies them anywhere else, and a run saved on a laptop isn't there until it's run there too.
 - **One server runs the jobs.** The queue assumes it's the only process using its `_jobs` folder, which holds for one replica. Two servers on one folder could each run the same spec, and one's restart would fail the other's jobs.
 - **Job files are never cleaned up.** Each is a few kilobytes. The run registry replaces them (S13.1).
 - **Re-running needs the data version's files.** Deleting a table to rebuild it breaks every run pinned to a version that lists its files ([database choice review](../research/database-choice-review.md)).
