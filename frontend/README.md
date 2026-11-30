@@ -33,6 +33,17 @@ The explorer (`/time-machine`, code in [`features/time-machine/`](features/time-
 - **Fetched on the server.** The page asks the API from the Next.js server, so the API's CORS list doesn't matter, but `NEXT_PUBLIC_API_URL` must be set for every Vercel environment that should work (Preview included).
 - **No future record on the known side.** [`snapshot-events.ts`](features/time-machine/snapshot-events.ts) decides each record's side from its own `available_at`, and leaves out (and counts) any record the API put on the wrong side. Its tests run on the API's own §2.3 example.
 - **States.** A link with no moment shows how to start; a moment alone offers a starter selection; a problem in the link or an API error shows next to the field it concerns; an unreachable API shows a retry. While a new view loads, the old one dims.
+- **Each company's filings.** A company's card links to [its filing timeline](#filing-timeline) at the same moment.
+
+## Filing timeline
+
+The filing timeline (`/filings`, code in [`features/filings/`](features/filings)) shows when each of a company's 10-Ks and 10-Qs became public, against the end of the period it reports on (S9.4). It draws two years of filings at a time, each from its period end (a hollow square) to EDGAR's acceptance (a filled mark), with the lag in calendar days beside it, the median and range of every lag known at T above it, and the same rows in a table below it.
+
+- **The URL is the view.** `/filings?ticker=AAPL&as_of=2010-02-01T09:30` shows Apple's filings known at that moment; without `as_of`, T is now. `until=2009-12-31` picks the two years of period ends to draw, which Earlier and Later move without changing T. [`params.ts`](features/filings/params.ts) parses and builds these links, and [`filingsHref`](lib/filings.ts) is shared with the Time Machine.
+- **Two calls.** The page asks `GET /v1/filings/{ticker}` once for 10-Ks and once for 10-Qs, each with its amendments and `limit=1000`: one call for every form would bring back a bank's thousand-odd 8-Ks. 8-Ks are left out, since they report events, not fiscal periods.
+- **The lag.** [`timeline.ts`](features/filings/timeline.ts) counts calendar days from `period_of_report` to the ET date of `available_at`, links each amendment and its original both ways, and draws an amendment just above its original. A period of report on or after the acceptance date, an EDGAR quirk in 19 filings, has no lag and is left out of the medians ([`lags.ts`](features/filings/lags.ts)).
+- **No future filing.** A filing accepted after T is left out and counted, whatever the API sent, and a test checks it on the API's documented examples.
+- **States.** No company yet offers examples; a ticker unknown at T shows the API's sentence by the field, with a hint when T is now and the company has stopped trading; a fund like SPY shows why it has no filings; an unreachable API shows a retry. While the next view loads, the old one dims.
 
 ## Backtest builder
 
@@ -114,6 +125,7 @@ features/                 # One folder per feature: its components, data, action
 ├── landing/              # The public landing page and its scroll story
 ├── dashboard/
 ├── time-machine/
+├── filings/              # The company filing timeline (S9.4)
 ├── backtests/
 └── auth/
 config/
@@ -122,8 +134,10 @@ config/
 hooks/                    # Shared React hooks
 lib/
 ├── api/                  # Backend client: client.ts (API_URL, apiFetch), schema.ts (generated), types.ts, errors.ts, one file per endpoint group
-├── time.ts               # Market-time (ET) parsing and formatting
-├── format.ts             # Number formatting (prices, revenue, macro values)
+├── time.ts               # Market-time (ET) parsing and formatting, and calendar days
+├── format.ts             # Number formatting (prices, revenue, macro values, days)
+├── filings.ts            # How a filing is named, linked, and addressed (/filings)
+├── companies.ts          # The company search's rules, shared by the pickers
 ├── theme.ts              # Light and dark theme helpers
 └── utils.ts              # cn() for merging class names
 components.json           # shadcn/ui CLI settings
