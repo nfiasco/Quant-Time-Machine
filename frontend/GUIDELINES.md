@@ -34,7 +34,7 @@ Our core visual idea. A line in the brand amber (`primary`) marks the knowledge 
 | Badge | `<Badge variant="known">` | `<Badge variant="future">` |
 | Words | "Known", "public at or before T" | "Not yet known", "public after T" |
 
-Both sides are neutral on purpose: the shape, icon, or label carries the meaning, so it survives color blindness and grayscale printing, and amber stays free to mark *T* itself. `features/time-machine/knowledge-horizon.tsx` is the reference implementation; the Time Machine, the audit drill-down, and the bias reports should all reuse this language.
+Both sides are neutral on purpose: the shape, icon, or label carries the meaning, so it survives color blindness and grayscale printing, and amber stays free to mark *T* itself. `features/time-machine/knowledge-horizon.tsx` is the reference implementation; the Time Machine, the audit drill-down, and the bias reports should all reuse this language. The filing timeline draws it along a time axis: a period end is a hollow square, the time a filing wasn't public yet a dashed line in `future`, and its acceptance a filled mark in `known` (`features/filings/timeline-marks.tsx`).
 
 ## 3. Design tokens
 
@@ -95,7 +95,7 @@ Primitives live in `components/ui/` and come from [shadcn/ui](https://ui.shadcn.
 | `Checkbox` | Multiple choice from a short list, in a `FieldSet` with `FieldGroup data-slot="checkbox-group"` (the Time Machine's series). |
 | `Table` | Two-dimensional data: a run's metrics, members, trades, and audit. It scrolls sideways in its own container, so give a wide one a `min-w-*`, and a row its header with `<TableHead scope="row">`. Numbers are `font-mono tabular-nums` with units in the column's header. |
 | `Chart` | Every chart (decision D8): `ChartContainer` around a Recharts chart, with an `initialDimension` so it renders on the server. Format the tooltip's values with `lib/format.ts` through its `formatter`, since its default uses `toLocaleString()`. A chart needs a text summary and its numbers in a table beside it (`.github/ACCESSIBILITY.md`). |
-| `Popover` + `Command` | A searchable picker: shadcn's combobox recipe for Radix (see `features/time-machine/ticker-picker.tsx`). shadcn's own `combobox` is built on Base UI, a second headless library, so don't add it. `command` brought `dialog`, `input-group`, and `textarea` with it. |
+| `Popover` + `Command` | A searchable picker: shadcn's combobox recipe for Radix (see `features/time-machine/ticker-picker.tsx` for several companies and `features/filings/company-picker.tsx` for one, which share their search rules in `lib/companies.ts`). shadcn's own `combobox` is built on Base UI, a second headless library, so don't add it. `command` brought `dialog`, `input-group`, and `textarea` with it. |
 | `Sheet`, `Separator`, `Sidebar` | Used by the app shell. |
 
 ### Project components
@@ -112,6 +112,8 @@ Primitives live in `components/ui/` and come from [shadcn/ui](https://ui.shadcn.
 | `SpecSummary` | `features/backtests/` | An experiment spec in plain language, with its JSON |
 | `RunRefresher` | `features/backtests/` | Renders a Server Component page again every couple of seconds while what it shows can still change, such as a backtest that's running. It pauses while the tab is hidden. |
 | `RunResults` | `features/backtests/` | A succeeded run's results: assumptions and warnings, the equity curve and drawdown (`ResultCharts`, a small client leaf), metrics, and the drill-down into one rebalance (`RebalancePicker`, `MembersTable`, `TradesTable`, `AuditPanel`) |
+| `FilingsResults` | `features/filings/` | A company's filing timeline at T: how long its filings took (`LagSummary`), then two years of them (`TimelineCard`: `TimelineChart`, a small client leaf, with its `TimelineLegend`, `WindowNav`, and `FilingsTable`) |
+| `CompanyPicker` | `features/filings/` | One company, searched in the universe at T or typed as any ticker. The Time Machine's `TickerPicker` picks several. |
 
 **Icons:** [Lucide](https://lucide.dev) via `lucide-react`, using the `…Icon` names (`CalendarClockIcon`). Default size is `size-4`; decorative icons get `aria-hidden`. Lucide 1.x has no brand logos.
 
@@ -161,7 +163,7 @@ components/
 features/<name>/ Code for one feature: its components, presets, types, actions
 config/         Site constants and the route registry
 hooks/          Shared React hooks
-lib/            Framework-agnostic helpers: api/, time, format, theme, utils
+lib/            Framework-agnostic helpers: api/, time, format, filings, companies, theme, utils
 ```
 
 - Start feature code in `features/<name>/`. Move it to `components/` or `lib/` once a second feature needs it.
@@ -187,7 +189,7 @@ lib/            Framework-agnostic helpers: api/, time, format, theme, utils
 - Call the API from Server Components. Wrap a call in `settle` (`lib/api/errors.ts`) to render its failure in place: a 4xx comes back with the API's sentence and field names, so it can sit next to the right field.
 - To watch something that changes on the server, such as a running backtest, render its page again with `router.refresh()` (`RunRefresher`) instead of polling a Server Action: Next runs a client's actions one at a time, and they're meant for changes. A Server Action is for the change itself, such as submitting the run.
 - API types are generated from the API's OpenAPI schema (S8.6): `npm run api:types` turns `doc/reference/openapi.json` into `lib/api/schema.ts`. Never edit that file; regenerate it when the schema changes (CI's `npm run api:types:check` fails until you do). Import names from `lib/api/types.ts`, and add one there when a page needs it. A function in `lib/api/` declares its return type as its route's, `GetResponse<"/v1/snapshot">`, so a renamed route or a changed model fails the build.
-- Shareable state lives in the URL, using the API's parameter names where it has one: `as_of`, `tickers`, `series`, `preset`, and a run's `decision`. The builder's `from` names the run whose spec it starts from, and a run's own page is `/backtests/<run_id>`, with `?decision=2020-06-01` for one of its rebalances. Parse and validate on read (see `parseAsOf` and `features/time-machine/params.ts`). Lists are one comma-separated value, and links keep commas and colons readable.
+- Shareable state lives in the URL, using the API's parameter names where it has one: `as_of`, `tickers`, `series`, `preset`, a run's `decision`, and the filing timeline's `ticker`. The builder's `from` names the run whose spec it starts from, and a run's own page is `/backtests/<run_id>`, with `?decision=2020-06-01` for one of its rebalances. The filing timeline's `until` is the last day of the two years it draws; without `as_of`, `/filings` shows what's known now. Parse and validate on read (see `parseAsOf` and `features/time-machine/params.ts`). Lists are one comma-separated value, and links keep commas and colons readable.
 
 ### Styling
 
