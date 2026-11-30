@@ -142,11 +142,12 @@ export const routes = {
     href: "/filings",
     icon: FileTextIcon,
     description: "Compare when a quarter ended with when its filing actually became public.",
-    status: "planned",
+    status: "live",
     story: { id: "S9.4", title: "Company filing timeline", milestone: "M5" },
     highlights: [
-      "A timeline of fiscal period ends against EDGAR acceptance times, with amendments flagged.",
-      'The reporting lag for every filing, for example "published 34 days after quarter end".',
+      "A timeline of each 10-K and 10-Q's fiscal period end against EDGAR's acceptance time, with amendments beside their originals.",
+      'The reporting lag of every filing, such as "published 34 days after the quarter ended", and its median per form.',
+      "Opens from any company in the Time Machine, at the same knowledge time.",
     ],
   },
   experiments: {
