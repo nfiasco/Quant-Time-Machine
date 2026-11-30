@@ -30,7 +30,7 @@ cp .env.example .env
 uv run fastapi dev
 ```
 
-The frontend is at <http://localhost:3000>; the API documentation is at <http://localhost:8000/docs>. Environment files are optional for defaults; do not overwrite an existing local configuration. Running the apps and fixture tests needs no provider keys. Data endpoints need an ingested local store; follow the [backend guide](../backend/README.md#ingestion) when working on live data. Network and local-data tests are opt-in. Accounts and saved experiments are still planned; the sign-in forms do not establish an authenticated session.
+The frontend is at <http://localhost:3000>; the API documentation is at <http://localhost:8000/docs>. Environment files are optional for defaults; do not overwrite an existing local configuration. Running the apps and fixture tests needs no provider keys. Data endpoints need an ingested local store; follow the [backend guide](../backend/README.md#ingestion) when working on live data. Network and local-data tests are opt-in. Accounts use Supabase Auth when configured (see [the setup guide](../supabase/README.md)); blank settings show an unavailable state. Saved experiments remain planned.
 
 ## Development conventions
 
@@ -47,7 +47,7 @@ The frontend is at <http://localhost:3000>; the API documentation is at <http://
 Run the checks for the components you change, from the repository root:
 
 ```sh
-(cd frontend && npm run lint && npm test && npm run build)
+(cd frontend && npm run lint && npm run format:check && npm test && npm run build)
 (cd backend && uv run ruff check && uv run ruff format --check && uv run pytest)
 python3 -m unittest discover -s .github/scripts -p 'test_*.py'
 ```

@@ -1,10 +1,12 @@
-"""Example responses for the OpenAPI docs at /docs, one set per route (S8.2).
+"""Example responses for the OpenAPI docs at /docs, one set per route (S8.2), and the
+example body of POST /v1/backtests (S8.4).
 
 Each example's description is the request that produces it. tests/test_api_examples.py
 replays every one against the test fixtures and requires the same answer, so an example
 can't drift from what the API returns. The macro, filing, and fundamentals examples are
-real SEC and FRED values. The price example is made up, because Tiingo's terms don't
-allow sharing its data (D2). The signal catalog's example is built from the spec's own
+real SEC and FRED values, except two amendments, a 10-Q/A and a 10-K/A, which the
+fixtures make up for the amendment tests, as their `source_ref` says. The price example
+is made up, because Tiingo's terms don't allow sharing its data (D2). The signal catalog's example is built from the spec's own
 models, whose schemas tests/test_api_catalog.py pins to the committed JSON Schema.
 """
 
@@ -53,6 +55,7 @@ def _known_at(
 
 
 JUNE_5_2020 = "2020-06-05T09:30:00-04:00"
+DEC_31_2021 = "2021-12-31T09:30:00-05:00"
 
 V1_ERRORS: Responses = {
     422: {"model": ErrorResponse, "description": "A parameter is missing or invalid"},
@@ -287,6 +290,105 @@ _APPLE_Q1_2020 = {
 }
 
 
+def _apple_filing(
+    accession: str,
+    form: str,
+    period_of_report: str,
+    filing_date: str,
+    available_at: str,
+    document: str,
+    **changes: Any,
+) -> dict[str, Any]:
+    """One of Apple's filings, with its EDGAR links."""
+    folder = f"{_EDGAR}/{accession.replace('-', '')}"
+    return {
+        **_APPLE_10Q,
+        "accession_number": accession,
+        "form": form,
+        "period_of_report": period_of_report,
+        "filing_date": filing_date,
+        "available_at": available_at,
+        "document_url": f"{folder}/{document}",
+        "index_url": f"{folder}/{accession}-index.htm",
+        "source_ref": accession,
+        **changes,
+    }
+
+
+# The fixtures' latest 10-K before 2020 is 2001's, whose time of day EDGAR didn't give.
+_APPLE_FY2001_10K405 = _apple_filing(
+    "0000912057-01-544436",
+    "10-K405",
+    "2001-09-29",
+    "2001-12-21",
+    "2001-12-21T23:59:59.999999-05:00",
+    "a2066171z10-k405.htm",
+    time_assumed=True,
+)
+_APPLE_Q2_2020_AMENDMENT = _apple_filing(
+    "0000320193-20-900001",
+    "10-Q/A",
+    "2020-03-28",
+    "2020-06-10",
+    "2020-06-10T16:00:00-04:00",
+    "amendment.htm",
+    is_amendment=True,
+    amends="0000320193-20-000052",
+    source_ref="made up: an amendment for the amendment tests",
+)
+_APPLE_Q3_2020 = _apple_filing(
+    "0000320193-20-000062",
+    "10-Q",
+    "2020-06-27",
+    "2020-07-31",
+    "2020-07-30T19:29:09-04:00",
+    "aapl-20200627.htm",
+)
+_APPLE_FY2020_10K = _apple_filing(
+    "0000320193-20-000096",
+    "10-K",
+    "2020-09-26",
+    "2020-10-30",
+    "2020-10-29T18:06:25-04:00",
+    "aapl-20200926.htm",
+)
+_APPLE_Q2_2021 = _apple_filing(
+    "0000320193-21-000056",
+    "10-Q",
+    "2021-03-27",
+    "2021-04-29",
+    "2021-04-28T18:02:54-04:00",
+    "aapl-20210327.htm",
+)
+_APPLE_Q3_2021 = _apple_filing(
+    "0000320193-21-000065",
+    "10-Q",
+    "2021-06-26",
+    "2021-07-28",
+    "2021-07-27T18:03:42-04:00",
+    "aapl-20210626.htm",
+)
+_APPLE_FY2021_10K = _apple_filing(
+    "0000320193-21-000105",
+    "10-K",
+    "2021-09-25",
+    "2021-10-29",
+    "2021-10-28T18:04:28-04:00",
+    "aapl-20210925.htm",
+)
+_APPLE_FY2021_10K_AMENDMENT = _apple_filing(
+    "0000320193-21-900001",
+    "10-K/A",
+    "2021-09-25",
+    "2021-12-15",
+    "2021-12-15T16:30:00-05:00",
+    "amendment.htm",
+    is_amendment=True,
+    amends="0000320193-21-000105",
+    source_ref="made up: a restatement for the restatement tests",
+)
+
+
 def _fb_before_its_ipo(path: str) -> dict[str, Any]:
     return _error(
         "No security in our data used the ticker at the knowledge time",
@@ -339,6 +441,36 @@ FILINGS: Responses = {
             "/v1/filings/AAPL?as_of=2020-06-05&form=10-Q&limit=2",
             "Apple's latest two 10-Qs, newest first",
             _known_at(JUNE_5_2020, [_APPLE_Q2_2020, _APPLE_Q1_2020]),
+        ),
+        apple_10ks_and_amendments=example(
+            "/v1/filings/AAPL?as_of=2021-12-31&form=10-K&include_amendments=true",
+            "Apple's 10-Ks with their amendments: the 10-K/A, made up in the test "
+            "data, carries its original's period",
+            _known_at(
+                DEC_31_2021,
+                [
+                    _APPLE_FY2021_10K_AMENDMENT,
+                    _APPLE_FY2021_10K,
+                    _APPLE_FY2020_10K,
+                    _APPLE_FY2001_10K405,
+                ],
+            ),
+        ),
+        apple_10qs_and_amendments=example(
+            "/v1/filings/AAPL?as_of=2021-12-31&form=10-Q&include_amendments=true",
+            "Apple's 10-Qs with their amendments, newest first by acceptance: the "
+            "10-Q/A is made up in the test data",
+            _known_at(
+                DEC_31_2021,
+                [
+                    _APPLE_Q3_2021,
+                    _APPLE_Q2_2021,
+                    _APPLE_Q3_2020,
+                    _APPLE_Q2_2020_AMENDMENT,
+                    _APPLE_Q2_2020,
+                    _APPLE_Q1_2020,
+                ],
+            ),
         ),
         a_fund_files_none=example(
             "/v1/filings/SPY?as_of=2020-06-05",
@@ -653,31 +785,6 @@ CATALOG_SIGNALS: Responses = {
 }
 
 
-def _apple_filing(
-    accession: str,
-    form: str,
-    period_of_report: str,
-    filing_date: str,
-    available_at: str,
-    document: str,
-    **changes: Any,
-) -> dict[str, Any]:
-    """One of Apple's filings, with its EDGAR links."""
-    folder = f"{_EDGAR}/{accession.replace('-', '')}"
-    return {
-        **_APPLE_10Q,
-        "accession_number": accession,
-        "form": form,
-        "period_of_report": period_of_report,
-        "filing_date": filing_date,
-        "available_at": available_at,
-        "document_url": f"{folder}/{document}",
-        "index_url": f"{folder}/{accession}-index.htm",
-        "source_ref": accession,
-        **changes,
-    }
-
-
 def _apple_march_2020_revenue(accession: str, available_at: str) -> dict[str, Any]:
     """Apple's revenue for the quarter ended March 28, 2020, as one filing reported it."""
     return _apple_quarter(
@@ -723,15 +830,7 @@ SNAPSHOT: Responses = {
                                 },
                                 "latest_filings": {
                                     # The fixtures' latest 10-K is 2001's.
-                                    "10-K": _apple_filing(
-                                        "0000912057-01-544436",
-                                        "10-K405",
-                                        "2001-09-29",
-                                        "2001-12-21",
-                                        "2001-12-21T23:59:59.999999-05:00",
-                                        "a2066171z10-k405.htm",
-                                        time_assumed=True,
-                                    ),
+                                    "10-K": _APPLE_FY2001_10K405,
                                     "10-Q": _APPLE_Q2_2020,
                                     "8-K": _apple_filing(
                                         "0000320193-20-000050",
@@ -810,40 +909,11 @@ SNAPSHOT: Responses = {
                                     "available_at": "2020-06-05T16:00:00-04:00",
                                 },
                                 "next_filings": {
-                                    "10-K": _apple_filing(
-                                        "0000320193-20-000096",
-                                        "10-K",
-                                        "2020-09-26",
-                                        "2020-10-30",
-                                        "2020-10-29T18:06:25-04:00",
-                                        "aapl-20200926.htm",
-                                    ),
-                                    "10-Q": _apple_filing(
-                                        "0000320193-20-000062",
-                                        "10-Q",
-                                        "2020-06-27",
-                                        "2020-07-31",
-                                        "2020-07-30T19:29:09-04:00",
-                                        "aapl-20200627.htm",
-                                    ),
+                                    "10-K": _APPLE_FY2020_10K,
+                                    "10-Q": _APPLE_Q3_2020,
                                     "8-K": None,
                                 },
-                                "later_amendments": [
-                                    _apple_filing(
-                                        "0000320193-20-900001",
-                                        "10-Q/A",
-                                        "2020-03-28",
-                                        "2020-06-10",
-                                        "2020-06-10T16:00:00-04:00",
-                                        "amendment.htm",
-                                        is_amendment=True,
-                                        amends="0000320193-20-000052",
-                                        source_ref=(
-                                            "made up: an amendment for the amendment "
-                                            "tests"
-                                        ),
-                                    )
-                                ],
+                                "later_amendments": [_APPLE_Q2_2020_AMENDMENT],
                                 "later_revenue": [
                                     _apple_march_2020_revenue(
                                         "0000320193-20-000096",
@@ -925,6 +995,61 @@ SNAPSHOT: Responses = {
     ),
 }
 
+CANONICAL_SPEC: dict[str, Any] = {
+    "spec_version": 1,
+    "name": "Improving revenue growth + positive momentum",
+    "universe": {"type": "point_in_time_list", "id": "starter_large_caps"},
+    "period": {"start": "2010-01-01", "end": "2025-12-31"},
+    "schedule": {
+        "rebalance": "monthly",
+        "decision": "first_trading_day 09:30 America/New_York",
+        "fill": "same_day_close",
+    },
+    "signals": {
+        "rev_accel": {
+            "type": "revenue_growth_acceleration",
+            "basis": "yoy_quarterly",
+        },
+        "mom_12_1": {"type": "momentum", "lookback_months": 12, "skip_months": 1},
+    },
+    "filters": [
+        {"signal": "rev_accel", "op": ">", "value": 0},
+        {"signal": "mom_12_1", "op": ">", "value": 0},
+    ],
+    "portfolio": {"weighting": "equal", "long_only": True},
+    "benchmark": "SPY",
+    "costs": {"bps_per_trade": 10},
+}
+"""The canonical experiment (roadmap §3.4), as the body of POST /v1/backtests in /docs.
+tests/test_api_backtests.py keeps it the same as tests/fixtures/specs/canonical.json."""
+
+_NO_RUN = "0" * 64
+"""A run ID nothing hashes to, for the examples of a run we don't have."""
+
+
+def _no_such_run(path: str = "") -> Responses:
+    """A run's routes share one error of their own: no run has the ID. Its other
+    answers depend on runs the fixtures don't have, so doc/reference/api-v1.md shows
+    them instead."""
+    return {
+        404: _error(
+            "No run with this ID was saved or submitted",
+            unknown_run=example(
+                f"/v1/backtests/{_NO_RUN}{path}",
+                "A run we don't have",
+                _error_body("not_found", f"We have no run {_NO_RUN}."),
+            ),
+        )
+    }
+
+
+BACKTEST = _no_such_run()
+BACKTEST_AUDIT = _no_such_run("/audit")
+BACKTEST_HOLDINGS = _no_such_run("/holdings")
+BACKTEST_TRADES = _no_such_run("/trades")
+BACKTEST_COVERAGE = _no_such_run("/coverage")
+BACKTEST_MEMBERS = _no_such_run("/members")
+
 WITHOUT_RAW_PRICES = frozenset({SNAPSHOT_JUNE_5})
 """Requests whose examples show a server with raw prices off, as deployed (D2), so
 tests/test_api_examples.py replays them that way."""
@@ -951,6 +1076,12 @@ def keep_nulls(app: FastAPI) -> None:
             CATALOG_COMPANIES,
             CATALOG_SIGNALS,
             SNAPSHOT,
+            BACKTEST,
+            BACKTEST_AUDIT,
+            BACKTEST_HOLDINGS,
+            BACKTEST_TRADES,
+            BACKTEST_COVERAGE,
+            BACKTEST_MEMBERS,
         )
         for status, response in responses.items()
         for example in _examples_in(response).values()

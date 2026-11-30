@@ -5,13 +5,7 @@ import { useRouter } from "next/navigation";
 import { HistoryIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Field,
   FieldDescription,
@@ -24,7 +18,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import {
-  catalogAsOf,
   explorerHref,
   validateValues,
   valuesKey,
@@ -33,9 +26,11 @@ import {
   type FieldErrors,
   type ParamName,
 } from "@/features/time-machine/params";
-import type { CompanyOptions, SeriesOptions } from "@/features/time-machine/picker-options";
+import type { SeriesOptions } from "@/features/time-machine/picker-options";
 import { SeriesPicker } from "@/features/time-machine/series-picker";
 import { TickerPicker } from "@/features/time-machine/ticker-picker";
+import { catalogAsOf } from "@/lib/api/catalog";
+import type { CompanyOptions } from "@/lib/companies";
 import { formatEtDateTime, parseIsoDate } from "@/lib/time";
 
 const PARAMS: readonly ParamName[] = ["as_of", "tickers", "series"];
@@ -141,8 +136,8 @@ export function ExplorerForm({
           <h2>Look back from a moment</h2>
         </CardTitle>
         <CardDescription className="text-pretty">
-          Choose a knowledge time, then companies or economic series. The address updates,
-          so the link always reproduces what you see.
+          Choose a knowledge time, then companies or economic series. The address updates, so the
+          link always reproduces what you see.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -190,9 +185,7 @@ export function ExplorerForm({
                 <FieldDescription id="tm-time-help" className="text-xs">
                   New York time. A blank time means 09:30 ET, the market open.
                 </FieldDescription>
-                {errors.as_of ? (
-                  <FieldError id={ERROR_ID.as_of}>{errors.as_of}</FieldError>
-                ) : null}
+                {errors.as_of ? <FieldError id={ERROR_ID.as_of}>{errors.as_of}</FieldError> : null}
               </FieldSet>
 
               <Field data-invalid={errors.tickers ? true : undefined}>
@@ -207,8 +200,8 @@ export function ExplorerForm({
                   describedBy={errors.tickers ? ERROR_ID.tickers : "tm-tickers-help"}
                 />
                 <FieldDescription id="tm-tickers-help" className="text-xs">
-                  Up to 10. A ticker means the company that used it at the knowledge time,
-                  so FB is Facebook in 2020.
+                  Up to 10. A ticker means the company that used it at the knowledge time, so FB is
+                  Facebook in 2020.
                 </FieldDescription>
                 {errors.tickers ? (
                   <FieldError id={ERROR_ID.tickers}>{errors.tickers}</FieldError>

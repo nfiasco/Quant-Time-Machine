@@ -116,7 +116,8 @@ Prices and limits were checked on 2026-11-06, for our API's low traffic.
 *Set up on 2026-11-07 (S15.1).* The API answers at <https://quant-time-machine-api.up.railway.app>, with its interactive docs at [`/docs`](https://quant-time-machine-api.up.railway.app/docs). The production web app on Vercel calls it: `NEXT_PUBLIC_API_URL` is set for Production only, so previews keep the default.
 
 - **Where it runs:** project `quant-time-machine`, service `api`, environment `production`, on the owner's Hobby plan. It's in US East (Virginia, `us-east4-eqdc4a`), next to Vercel's `iad1`, as one replica, always on.
-- **The store** is on the volume `api-data` (5 GB) at `/data`, so `DATA_DIR/store` is `/data/store`. It holds the universe v1 store with S5.5's XBRL facts: data version `20261101T202624Z`, 239 files, 8.6 MB.
+- **The store** is on the volume `api-data` (5 GB) at `/data`, so `DATA_DIR/store` is `/data/store`. It holds the universe v1 store with S5.5's XBRL facts: data version `20261111T030742Z` since 2026-11-29, 254 files, 8.7 MB. The one before it, `20261101T202624Z`, is in `/data/store.previous`.
+- **Saved runs** are on the same volume at `/data/runs`, owned by the server's user, so `POST /v1/backtests` can save what it runs (S8.4).
 - **The image** is [`backend/Dockerfile`](../../backend/Dockerfile). It listens on `$PORT`, and the server runs as an unprivileged user (uid 10001), which can read the store because the uploaded files are world-readable.
 - **No secrets on the host.** Serving needs no API keys, and ingestion runs on a laptop. Railway's 2026-10-21 incident exposed customers' variables, so keep it that way as long as possible. S16.4's sign-in secret will be the first.
 
@@ -137,6 +138,7 @@ Railway holds these settings; there's no config file for them in the repository.
 | Volume | `api-data`, 5 GB, at `/data`, in `us-east4-eqdc4a` | The store, uploaded separately ([below](#updating-the-store)) |
 | Domain | `quant-time-machine-api.up.railway.app`, to port 8080 | |
 | Variables | `PORT=8080`, `DATA_DIR=/data`, `CORS_ORIGINS=http://localhost:3000,https://quant-time-machine-uy5f.vercel.app`, `FORWARDED_ALLOW_IPS=*` | `PORT` sets where the server listens, and where the health check and the domain connect. `FORWARDED_ALLOW_IPS` lets uvicorn trust Railway's proxy, so redirects keep `https://`. `SERVE_RAW_PRICES` stays unset, so `/v1/prices` answers 403 (D2) |
+| Resource limits | 4 vCPU and 2 GB (since 2026-11-29) | Above the host's measured peak in a canonical run, 3.26 vCPU and 0.44 GB, so runs aren't slowed, while a runaway can't use Hobby's 8 vCPU and 8 GB. Railway bills what's used, so they cost nothing, and they apply without a redeploy |
 | Usage limits (workspace) | Email at $5, hard limit at $10 | $10 is the lowest hard limit Railway allows. Reaching it takes every service offline until it's raised |
 
 ### Deploys
@@ -155,7 +157,7 @@ After ingesting locally, the owner runs [`backend/scripts/upload_store.sh`](../.
 2. swaps it in: the current store becomes `/data/store.previous`, and the new one `/data/store`. Requests between the two renames, a second or two, find no store. To roll back, swap the names back with `railway volume files rename`;
 3. runs the smoke test with `--data-version`, so the API must report the version just uploaded.
 
-The first upload took 7.5 s. The API reads the store on each request, so nothing restarts.
+The first upload took 7.5 s. The API reads the store on each request, so nothing restarts. Its cache of as-of answers holds only the newest data version's, so the first request after the swap starts it over ([caching](api-v1.md#caching)).
 
 The script needs three things:
 
@@ -219,7 +221,7 @@ On a new account, or after an accident, run these from the repository root, in t
 - [x] Create the service from this repository with `/backend` as its root directory, in US East, with watch paths and a health check (2026-11-07).
 - [x] Install the Railway GitHub App on this repository only, and turn on auto-deploy and Wait for CI (2026-11-07).
 - [x] Run the smoke test after each deploy, from GitHub Actions ([`smoke.yml`](../../.github/workflows/smoke.yml)).
-- [x] Put the store on a volume at `/data`, `_versions/` included (2026-11-07, data version `20261101T202624Z`).
+- [x] Put the store on a volume at `/data`, `_versions/` included (2026-11-07, data version `20261101T202624Z`; `20261111T030742Z` uploaded on 2026-11-29).
 - [x] Set `DATA_DIR` and `CORS_ORIGINS`, with `SERVE_RAW_PRICES` unset.
 - [x] Set `NEXT_PUBLIC_API_URL` on Vercel for Production, and redeploy it (2026-11-07). The dashboard says "API online". Previews keep the default, so the API needs no preview origins in `CORS_ORIGINS`.
 - [x] Write the smoke test: [`backend/scripts/smoke_test.py`](../../backend/scripts/smoke_test.py).
@@ -227,8 +229,17 @@ On a new account, or after an accident, run these from the repository root, in t
 - [x] Run the server as a non-root user.
 - [x] Remove `backend/fly.toml` and the Fly steps.
 - [x] Delete the 2026-11-06 benchmark deployments (2026-11-07). Railway project `qtm-bench` went offline at once and is permanently deleted on 2026-11-09. Google Cloud project `qtm-bench-1106-hm6q` can be restored with `gcloud projects undelete` for 30 days.
-- [ ] **S8.4:** run background backtests in a thread in the API process. A redeploy stops the process and any run in it, so at startup, mark runs still `running` as failed.
-- [ ] **S8.4:** with its real timings, set the service's CPU and memory limits. Until then it has Hobby's defaults, and the $10 hard limit caps the bill.
+- [x] **S8.4:** run background backtests in a thread in the API process ([`app/run_queue.py`](../../backend/app/run_queue.py), 2026-11-15). A redeploy stops the process and any run in it, so as the server starts, it marks runs still `queued` or `running` as failed ([run records](runs.md#runs-from-the-api)).
+- [x] **S8.4:** make `/data/runs` writable by the server's user (2026-11-29). Until then `POST /v1/backtests` answered 503 `runs_unavailable` on the deployment. Railway mounts a volume as root, and the server runs as uid 10001 (`app`), so it was a one-time change of owner. A `railway ssh` session runs as root whatever the image's user is, so it needed no `RAILWAY_RUN_UID` and no redeploy:
+  1. `railway ssh --service api -- sh -c 'mkdir -p /data/runs && chown 10001 /data/runs'`.
+  2. Checked as the server's user, over SSH: `setpriv --reuid=10001 --regid=10001 --clear-groups touch /data/runs/.probe` (then removed).
+  3. Submitted the canonical spec and polled it to `succeeded`: 368 seconds on the host, with its eight result files byte for byte the laptop's.
+
+  `upload_store.sh` swaps `/data/store` only, so `/data/runs` survives a store upload. A deploy doesn't: it stops a run in progress, which the server marks failed as it starts again. On 2026-11-29 the merge of #219 redeployed three minutes into a run, which then ran again when submitted again.
+- [x] **S8.4:** set the service's CPU and memory limits (2026-11-29): 4 vCPU and 2 GB, from a run on the host rather than a laptop.
+  - On a laptop (S7.7, S7.8), a whole canonical run used one CPU for 196 to 216 seconds and peaked at about 340 MB, which had suggested 2 vCPU and 1 GB.
+  - On the host, the canonical run took 368 seconds (`started_at` 22:10:16 to `finished_at` 22:16:24 ET), and Railway's metrics peaked at 3.26 vCPU, as DuckDB spread its reads across cores, and 0.44 GB, which stayed at 0.35 GB after it. 2 vCPU would have slowed runs, and 1 GB left little room.
+  - Railway bills what a service uses, not its limits, so they cost nothing at this load. They keep a runaway from using Hobby's 8 vCPU and 8 GB on its way to the $10 hard limit, which would take the API offline. They applied to the running deployment, with no redeploy, and the queue still runs one backtest at a time.
 - [ ] Before graduation, change the Railway account's email to a personal address, since usage alerts go there. Two-factor sign-in is worth turning on too, given the incident.
 - [ ] Optionally, deploy the production image to Cloud Run too, as a free standby for demo days. It costs nothing while idle, and the frontend can point at it if Railway is down. Expect a cold start on its first request.
 

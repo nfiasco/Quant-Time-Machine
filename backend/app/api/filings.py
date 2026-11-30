@@ -9,11 +9,12 @@ from fastapi import APIRouter, Path, Query
 from pydantic import Field
 
 from app.api import examples
+from app.api.cache import AsOfRoute
 from app.api.conventions import DataResponse, Provenance, View
 from app.data.timeutil import describe_time
 from app.data.view import PointInTimeView
 
-router = APIRouter(prefix="/filings", tags=["filings"])
+router = APIRouter(prefix="/filings", tags=["filings"], route_class=AsOfRoute)
 
 FormFamily = Literal["10-K", "10-Q", "8-K"]
 """A form a reader asks for: the keys of FORM_FAMILIES in app/data/sources/edgar.py (a
@@ -41,7 +42,14 @@ class Filing(Provenance):
     amends: str | None = Field(
         description="The accession number of the filing an amendment changes, if known."
     )
-    period_of_report: date | None
+    period_of_report: date | None = Field(
+        description=(
+            "For a 10-K or 10-Q, the last day of the fiscal period it reports on; an "
+            "amendment carries its original's. For an 8-K, the date of the earliest "
+            "event it reports. Never when the filing became public: that's "
+            "available_at."
+        )
+    )
     filing_date: date = Field(
         description=(
             "For display only: filings accepted after 5:30 PM ET get the next business "

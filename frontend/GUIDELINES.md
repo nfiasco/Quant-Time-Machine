@@ -13,7 +13,7 @@ How we build the Quant Time Machine web app: the design system, where code goes,
 7. **Accessible by default.** Labels on every input, visible focus, keyboard support, AA contrast, and color is never the only signal.
 8. **Plain words, no advice.** Use the glossary terms; never phrase anything as an investment recommendation.
 9. **Check the states.** Loading, empty, and error states exist; pages work at 375 px, 768 px, and desktop widths, in light and dark.
-10. **CI must pass.** `npm run lint && npm test && npm run build`, plus a screenshot in the pull request for UI changes.
+10. **CI must pass.** `npm run lint && npm run format:check && npm test && npm run build`, plus a screenshot in the pull request for UI changes.
 
 ## 1. Principles
 
@@ -34,7 +34,7 @@ Our core visual idea. A line in the brand amber (`primary`) marks the knowledge 
 | Badge | `<Badge variant="known">` | `<Badge variant="future">` |
 | Words | "Known", "public at or before T" | "Not yet known", "public after T" |
 
-Both sides are neutral on purpose: the shape, icon, or label carries the meaning, so it survives color blindness and grayscale printing, and amber stays free to mark *T* itself. `features/time-machine/knowledge-horizon.tsx` is the reference implementation; the Time Machine, the audit drill-down, and the bias reports should all reuse this language.
+Both sides are neutral on purpose: the shape, icon, or label carries the meaning, so it survives color blindness and grayscale printing, and amber stays free to mark *T* itself. `features/time-machine/knowledge-horizon.tsx` is the reference implementation; the Time Machine, the audit drill-down, and the bias reports should all reuse this language. The filing timeline draws it along a time axis: a period end is a hollow square, the time a filing wasn't public yet a dashed line in `future`, and its acceptance a filled mark in `known` (`features/filings/timeline-marks.tsx`).
 
 ## 3. Design tokens
 
@@ -54,7 +54,7 @@ Tokens are CSS variables in `app/globals.css`, defined for light (`:root`) and d
 | `known` | Facts public at the knowledge time |
 | `future` | Facts not yet public at the knowledge time (muted, with dashed borders and hollow dots) |
 | `positive` / `negative` | Gains and losses, healthy and unhealthy status |
-| `chart-1` … `chart-5` | Chart series: `chart-1` for the strategy, `chart-2` (gray) for the benchmark |
+| `chart-1` … `chart-5` | Chart series: `chart-1` for the strategy, `chart-2` (gray) for the benchmark. Draw the benchmark dashed, so the two differ by more than color, and mark a knowledge time T in `primary`, dashed and labeled "T" |
 | `sidebar-*` | The app sidebar only |
 
 - Opacity modifiers are fine and expected: `bg-known/10`, `border-future/40`.
@@ -77,7 +77,7 @@ Primitives live in `components/ui/` and come from [shadcn/ui](https://ui.shadcn.
 
 - **Add a component:** from `frontend/`, run `npx shadcn@latest add <name>`, for example `select`, `tabs`, `table`, `dialog`, `popover`, `calendar`. Review the generated file, run lint, and say in the pull request that it's generated.
 - **Customize** through tokens and `cva` variants (see `badge.tsx` and `alert.tsx`), not by restyling a component on one page.
-- **Edits to generated files** are deliberate and minimal, with a comment explaining why. So far: project variants in `badge.tsx` and `alert.tsx` (`info` is neutral with a brand icon; `warning` wears the amber accent), the `xl` size in `button.tsx` (the landing page's calls to action), `brand-ink` for the `link` variants of `button.tsx` and `badge.tsx` and for link hovers in `field.tsx` and `empty.tsx`, and `hooks/use-mobile.ts` rewritten with `useSyncExternalStore` to pass the React hooks lint rules. Re-running `add --overwrite` would undo them.
+- **Edits to generated files** are deliberate and minimal, with a comment explaining why. So far: project variants in `badge.tsx` and `alert.tsx` (`info` is neutral with a brand icon; `warning` wears the amber accent), the `xl` size in `button.tsx` (the landing page's calls to action), `brand-ink` for the `link` variants of `button.tsx` and `badge.tsx` and for link hovers in `field.tsx` and `empty.tsx`, `text-base` below `md` in `native-select.tsx` (as `Input` has, so iOS doesn't zoom in on focus), and `hooks/use-mobile.ts` rewritten with `useSyncExternalStore` to pass the React hooks lint rules. Re-running `add --overwrite` would undo them.
 - `cn()` merges class names (the `cn` package, shadcn's replacement for `clsx` + `tailwind-merge`). Import it from `@/lib/utils` in our code.
 
 | Component | Use it for |
@@ -90,8 +90,12 @@ Primitives live in `components/ui/` and come from [shadcn/ui](https://ui.shadcn.
 | `Empty` | Empty states, always with a next action. |
 | `Skeleton`, `Spinner` | Loading placeholders shaped like the content; pending buttons. |
 | `Tooltip` | Supplementary labels only (for example, icon-only buttons). Never the only place information lives. |
+| `NativeSelect` | One choice from a fixed list, in the browser's own select (the backtest builder). It sizes its wrapper, so pass `className="w-full"` in a form. |
+| `Progress` | Progress through a known number of steps, such as a run's decisions. Give it an `aria-label` and an `aria-valuetext` ("13 of 36 decisions"). |
 | `Checkbox` | Multiple choice from a short list, in a `FieldSet` with `FieldGroup data-slot="checkbox-group"` (the Time Machine's series). |
-| `Popover` + `Command` | A searchable picker: shadcn's combobox recipe for Radix (see `features/time-machine/ticker-picker.tsx`). shadcn's own `combobox` is built on Base UI, a second headless library, so don't add it. `command` brought `dialog`, `input-group`, and `textarea` with it. |
+| `Table` | Two-dimensional data: a run's metrics, members, trades, and audit. It scrolls sideways in its own container, so give a wide one a `min-w-*`, and a row its header with `<TableHead scope="row">`. Numbers are `font-mono tabular-nums` with units in the column's header. |
+| `Chart` | Every chart (decision D8): `ChartContainer` around a Recharts chart, with an `initialDimension` so it renders on the server. Format the tooltip's values with `lib/format.ts` through its `formatter`, since its default uses `toLocaleString()`. A chart needs a text summary and its numbers in a table beside it (`.github/ACCESSIBILITY.md`). |
+| `Popover` + `Command` | A searchable picker: shadcn's combobox recipe for Radix (see `features/time-machine/ticker-picker.tsx` for several companies and `features/filings/company-picker.tsx` for one, which share their search rules in `lib/companies.ts`). shadcn's own `combobox` is built on Base UI, a second headless library, so don't add it. `command` brought `dialog`, `input-group`, and `textarea` with it. |
 | `Sheet`, `Separator`, `Sidebar` | Used by the app shell. |
 
 ### Project components
@@ -103,8 +107,13 @@ Primitives live in `components/ui/` and come from [shadcn/ui](https://ui.shadcn.
 | `ErrorState` | `components/feedback/` | Failure message with retry; used by `error.tsx`. A Server Component passes `actions={<RetryButton />}` instead of `onRetry`. |
 | `RetryButton` | `components/feedback/` | "Try again" for an inline error a Server Component renders: refreshes the page on the server |
 | `ThemeToggle`, `Brand`, `AccountNav` | `components/layout/` | Shell pieces |
+| `KnowledgeTimeLabel` | `components/knowledge/` | The knowledge time T as a label: "T" in the brand ink over its date and time in ET, boxed in amber. The knowledge horizon and a backtest's audit both use it. |
 | `KnowledgeHorizon` | `features/time-machine/` | Known vs. not-yet-known split at a moment. Splits side by side when its container is 36rem wide (`@xl`); `headingLevel`, `emptyKnown`, `emptyNotYetKnown`, and `collapseAfter` fit it inside a card. Events can carry a source `link` and a `caveat`. |
 | `SpecSummary` | `features/backtests/` | An experiment spec in plain language, with its JSON |
+| `RunRefresher` | `features/backtests/` | Renders a Server Component page again every couple of seconds while what it shows can still change, such as a backtest that's running. It pauses while the tab is hidden. |
+| `RunResults` | `features/backtests/` | A succeeded run's results: assumptions and warnings, the equity curve and drawdown (`ResultCharts`, a small client leaf), metrics, and the drill-down into one rebalance (`RebalancePicker`, `MembersTable`, `TradesTable`, `AuditPanel`) |
+| `FilingsResults` | `features/filings/` | A company's filing timeline at T: how long its filings took (`LagSummary`), then two years of them (`TimelineCard`: `TimelineChart`, a small client leaf, with its `TimelineLegend`, `WindowNav`, and `FilingsTable`) |
+| `CompanyPicker` | `features/filings/` | One company, searched in the universe at T or typed as any ticker. The Time Machine's `TickerPicker` picks several. |
 
 **Icons:** [Lucide](https://lucide.dev) via `lucide-react`, using the `…Icon` names (`CalendarClockIcon`). Default size is `size-4`; decorative icons get `aria-hidden`. Lucide 1.x has no brand logos.
 
@@ -117,7 +126,7 @@ Every view that loads data designs all of these:
 - **Empty.** `Empty` with a title, one sentence on why it's empty, and the next action.
 - **Error.** `error.tsx` boundaries render `ErrorState` with `retry`. Say what failed and what to do; never show a stack trace.
 - **Planned.** Pages that don't exist yet render `PlannedPage`, which shows the story and milestone from the roadmap.
-- **Validation.** Errors appear next to their field via `FieldError`, with `aria-invalid` and `aria-describedby` on the control. The server is the source of truth: the API's 422 field paths (S9.5) map onto fields.
+- **Validation.** Errors appear next to their field via `FieldError`, with `aria-invalid` and `aria-describedby` on the control. The server is the source of truth: the API's 422 field paths map onto fields. In the backtest builder (`features/backtests/field-errors.ts`), each path shows at its field, or else at its nearest section, and what the form has no place for goes in its alert. An edit clears its section's messages from the server, and a failed submit moves focus to the first problem.
 
 ## 7. Accessibility
 
@@ -154,7 +163,7 @@ components/
 features/<name>/ Code for one feature: its components, presets, types, actions
 config/         Site constants and the route registry
 hooks/          Shared React hooks
-lib/            Framework-agnostic helpers: api/, time, format, theme, utils
+lib/            Framework-agnostic helpers: api/, time, format, filings, companies, theme, utils
 ```
 
 - Start feature code in `features/<name>/`. Move it to `components/` or `lib/` once a second feature needs it.
@@ -166,7 +175,7 @@ lib/            Framework-agnostic helpers: api/, time, format, theme, utils
 - One main component per file; small private helpers can sit below it.
 - Props are a `type` above the component. No `any`.
 - Import across folders with `@/`; relative imports only within the same folder.
-- No formatter is configured yet: match the surrounding file. Our files use double quotes and semicolons; generated shadcn files keep their own style.
+- Prettier formats the code: double quotes, semicolons, and lines of up to 100 characters (`.prettierrc.json`). Run `npm run format` before committing; CI runs `npm run format:check`. Generated shadcn files in `components/ui/`, the generated API types in `lib/api/schema.ts`, and Markdown are left out (`.prettierignore`), so the generated files keep their own style.
 
 ### Server and client
 
@@ -178,8 +187,9 @@ lib/            Framework-agnostic helpers: api/, time, format, theme, utils
 
 - Call the backend only through `lib/api/` (`apiFetch` plus one typed function per endpoint). The backend accepts browser (CORS) requests only from the origins in its `CORS_ORIGINS` setting (S8.1), which defaults to `http://localhost:3000`. Before fetching from the browser on a deployed site, add that site's origin there.
 - Call the API from Server Components. Wrap a call in `settle` (`lib/api/errors.ts`) to render its failure in place: a 4xx comes back with the API's sentence and field names, so it can sit next to the right field.
-- Hand-written API types live in `lib/api/types.ts`, copied from `doc/reference/api-v1.md`; they're temporary until S8.6 generates them from the OpenAPI schema.
-- Shareable state lives in the URL, using the API's parameter names: `as_of`, `tickers`, `series`, `preset`. Parse and validate on read (see `parseAsOf` and `features/time-machine/params.ts`). Lists are one comma-separated value, and links keep commas and colons readable.
+- To watch something that changes on the server, such as a running backtest, render its page again with `router.refresh()` (`RunRefresher`) instead of polling a Server Action: Next runs a client's actions one at a time, and they're meant for changes. A Server Action is for the change itself, such as submitting the run.
+- API types are generated from the API's OpenAPI schema (S8.6): `npm run api:types` turns `doc/reference/openapi.json` into `lib/api/schema.ts`. Never edit that file; regenerate it when the schema changes (CI's `npm run api:types:check` fails until you do). Import names from `lib/api/types.ts`, and add one there when a page needs it. A function in `lib/api/` declares its return type as its route's, `GetResponse<"/v1/snapshot">`, so a renamed route or a changed model fails the build.
+- Shareable state lives in the URL, using the API's parameter names where it has one: `as_of`, `tickers`, `series`, `preset`, a run's `decision`, and the filing timeline's `ticker`. The builder's `from` names the run whose spec it starts from, and a run's own page is `/backtests/<run_id>`, with `?decision=2020-06-01` for one of its rebalances. The filing timeline's `until` is the last day of the two years it draws; without `as_of`, `/filings` shows what's known now. Parse and validate on read (see `parseAsOf` and `features/time-machine/params.ts`). Lists are one comma-separated value, and links keep commas and colons readable.
 
 ### Styling
 
@@ -209,7 +219,7 @@ This version differs from older tutorials and training data. Before using an API
 2. Create `app/(app)/<path>/page.tsx`: export `metadata = routeMetadata(routes.<name>)` and render `PlannedPage` until the real UI exists.
 3. Build the UI in `features/<name>/`, composed from `components/ui` and the shared components.
 4. Design the loading, empty, and error states; check 375 px, 768 px, and desktop, in light and dark.
-5. Run `npm run lint && npm test && npm run build`, and attach a screenshot to the pull request (Definition of Done).
+5. Run `npm run lint && npm run format:check && npm test && npm run build`, and attach a screenshot to the pull request (Definition of Done).
 
 ## 12. Landing page
 
@@ -228,5 +238,5 @@ Unit tests run with [Vitest](https://vitest.dev) (`npm test`, and in CI). They c
 
 - **What to test.** Framework-free modules: `lib/` helpers and the pure files in a feature, such as `features/time-machine/params.ts` (the URL rules) and `snapshot-events.ts` (which side of T each record lands on). Name the file after the module, `params.test.ts`, next to it.
 - **What not to test here.** Async Server Components can't run under Vitest; check pages in the browser at the three widths and in both themes, and attach the screenshot.
-- **Use the API's own examples.** Fixtures come from the API's documented responses (its OpenAPI examples), typed with `satisfies V1Response<…>` so `next build` fails if `lib/api/types.ts` drifts. Never invent values.
+- **Use the API's own examples.** Fixtures come from the API's documented responses (its OpenAPI examples), typed with `satisfies GetResponse<…>`, their route's generated response type, so `next build` fails if they no longer match the API. Never invent values.
 - **Prove nothing leaks.** Anything that reads point-in-time data includes a test that a record dated after the knowledge time can't show as known (roadmap §6.6).

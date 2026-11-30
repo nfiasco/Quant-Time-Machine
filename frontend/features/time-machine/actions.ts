@@ -1,9 +1,8 @@
 "use server";
 
-import { catalogAsOf } from "@/features/time-machine/params";
-import { toCompanyOptions, type CompanyOptions } from "@/features/time-machine/picker-options";
-import { getCatalogCompanies } from "@/lib/api/catalog";
+import { catalogAsOf, getCatalogCompanies } from "@/lib/api/catalog";
 import { settle } from "@/lib/api/errors";
+import { toCompanyOptions, type CompanyOptions } from "@/lib/companies";
 import { parseAsOf } from "@/lib/time";
 
 /**

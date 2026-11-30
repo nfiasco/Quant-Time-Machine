@@ -28,6 +28,7 @@ export const milestones = {
   M4: { name: "Backtester v1", target: "Nov 22, 2026" },
   M5: { name: "Web UI and CISC 498 demo", target: "Dec 2026" },
   M7: { name: "AI research assistant alpha", target: "Mar 2027" },
+  M8: { name: "Bias detection and experiment tracking", target: "Apr 2027" },
   M9: { name: "Comparison and robustness", target: "May 2027" },
 } as const;
 
@@ -66,8 +67,7 @@ export const routes = {
     title: "Dashboard",
     href: "/dashboard",
     icon: LayoutDashboardIcon,
-    description:
-      "Start from a moment in time, the featured experiment, or your recent runs.",
+    description: "Start from a moment in time, the featured experiment, or your recent runs.",
     status: "live",
   },
   timeMachine: {
@@ -91,12 +91,12 @@ export const routes = {
     description:
       "Run strategies on point-in-time data and inspect the evidence behind every result.",
     status: "planned",
-    story: { id: "S9.6", title: "Backtest results page", milestone: "M5" },
+    // Each run's page is live (S9.5, S9.6); listing them waits for the run registry.
+    story: { id: "S13.3", title: "Experiment history", milestone: "M8" },
     highlights: [
-      "Equity curve against the benchmark, drawdown chart, metrics table, and holdings at each rebalance.",
-      "Assumptions (decision time, fill rule, costs, data version) and warnings shown up front.",
-      "Audit drill-down: every input used at a rebalance, with its available_at.",
-      "A permanent link for every run.",
+      "Every run you've made, to list, search, and filter by name, tag, date, and metric.",
+      "Notes on each run, and runs grouped under the question they explored, with how many variants were tried.",
+      "Until then, a run is reached by its permanent link, /backtests/<run_id>, which the builder opens.",
     ],
   },
   backtestBuilder: {
@@ -104,7 +104,7 @@ export const routes = {
     href: "/backtests/new",
     icon: FlaskConicalIcon,
     description: "Build a backtest with a form, no code or AI required.",
-    status: "planned",
+    status: "live",
     story: { id: "S9.5", title: "Backtest builder", milestone: "M5" },
     highlights: [
       "Choose the universe, period, rebalance frequency, signals and their parameters, filters, weighting, benchmark, and costs.",
@@ -113,13 +113,23 @@ export const routes = {
       "Submitting starts a run and shows its progress.",
     ],
   },
+  // A run's page is /backtests/<run_id>. A dynamic route has no one address, so `href` is
+  // the section it belongs to; the entry gives the page its title and description.
+  backtestRun: {
+    title: "Backtest run",
+    href: "/backtests",
+    icon: ChartLineIcon,
+    description:
+      "A backtest's progress while it runs, then its results: the equity curve, metrics, holdings, warnings, and the audit of every input.",
+    status: "live",
+    story: { id: "S9.6", title: "Backtest results page", milestone: "M5" },
+  },
   revisions: {
     title: "Revisions",
     href: "/revisions",
     icon: LayersIcon,
-    description:
-      "See how an economic data point changed from its first release to today.",
-    status: "live",
+    description: "See how an economic data point changed from its first release to today.",
+    status: "planned",
     story: { id: "S9.3", title: "Macro revision viewer", milestone: "M4" },
     highlights: [
       "Choose a series and an observation period to see every published value over time, as a chart and a table.",
@@ -131,13 +141,13 @@ export const routes = {
     title: "Filings",
     href: "/filings",
     icon: FileTextIcon,
-    description:
-      "Compare when a quarter ended with when its filing actually became public.",
-    status: "planned",
+    description: "Compare when a quarter ended with when its filing actually became public.",
+    status: "live",
     story: { id: "S9.4", title: "Company filing timeline", milestone: "M5" },
     highlights: [
-      "A timeline of fiscal period ends against EDGAR acceptance times, with amendments flagged.",
-      'The reporting lag for every filing, for example "published 34 days after quarter end".',
+      "A timeline of each 10-K and 10-Q's fiscal period end against EDGAR's acceptance time, with amendments beside their originals.",
+      'The reporting lag of every filing, such as "published 34 days after the quarter ended", and its median per form.',
+      "Opens from any company in the Time Machine, at the same knowledge time.",
     ],
   },
   experiments: {
@@ -162,8 +172,7 @@ export const routes = {
     title: "Methodology",
     href: "/methodology",
     icon: BookOpenIcon,
-    description:
-      "The timing rules behind every number, and what the results do and don't prove.",
+    description: "The timing rules behind every number, and what the results do and don't prove.",
     status: "planned",
     story: { id: "S9.7", title: "Methodology page", milestone: "M5" },
     highlights: [
@@ -207,8 +216,7 @@ export const routes = {
     title: "Compare",
     href: "/compare",
     icon: Columns3Icon,
-    description:
-      "Put two to four runs side by side to see which idea actually holds up.",
+    description: "Put two to four runs side by side to see which idea actually holds up.",
     status: "planned",
     story: {
       id: "S14.1",
@@ -225,7 +233,7 @@ export const routes = {
     href: "/sign-in",
     icon: LogInIcon,
     description: "Sign in to keep your experiments and runs.",
-    status: "planned",
+    status: "live",
     story: {
       id: "S16.3",
       title: "Sign-up, sign-in, and sign-out",
@@ -237,12 +245,27 @@ export const routes = {
     href: "/sign-up",
     icon: UserPlusIcon,
     description: "Create an account to save experiments and runs.",
-    status: "planned",
+    status: "live",
     story: {
       id: "S16.3",
       title: "Sign-up, sign-in, and sign-out",
       milestone: "M4",
     },
+  },
+  forgotPassword: {
+    title: "Reset your password",
+    href: "/forgot-password",
+    icon: LogInIcon,
+    description: "Request an email link to reset your password.",
+    status: "live",
+  },
+  resetPassword: {
+    title: "Choose a new password",
+    href: "/reset-password",
+    icon: LogInIcon,
+    description: "Set a new password for your account.",
+    status: "live",
+    requiresAccount: true,
   },
 } satisfies Record<string, AppRoute>;
 

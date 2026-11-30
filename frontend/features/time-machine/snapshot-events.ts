@@ -23,14 +23,17 @@ import type {
   UniverseChange,
   V1Response,
 } from "@/lib/api/types";
+import { edgarLink, filingLabel } from "@/lib/filings";
 import { formatMacroValue, formatNumber, formatUsd, formatUsdMillions } from "@/lib/format";
 import { revisionsHref } from "@/lib/revisions-link";
 import {
+  dataVersionInstant,
   etDateTimeOf,
   formatEtShortDate,
   formatPeriod,
   instantOf,
   parseIsoDate,
+  timeCaveat,
   toEtDateTime,
   type EtDateTime,
 } from "@/lib/time";
@@ -78,8 +81,6 @@ const MISSING_FORM: Record<FormFamily, string> = {
   "10-Q": "a 10-Q",
   "8-K": "an 8-K",
 };
-
-const DATA_VERSION_PATTERN = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/;
 
 /** Builds the page's view of a snapshot. `seriesCatalog` names series with no value yet. */
 export function buildSnapshotView(
@@ -253,7 +254,7 @@ function seriesHorizon(
         latest.value === null
           ? "Published as missing."
           : `${latest.release} release, vintage of ${shortDate(latest.vintage_date)}.`,
-      ...provenance(latest),
+      ...timeCaveat(latest),
       link: alfredLink(seriesId),
     });
   }
@@ -269,7 +270,7 @@ function seriesHorizon(
         ? `${period} revised to ${value}${previous === null ? "" : ` (was ${formatMacroValue(previous, revision.units)})`}`
         : `${period} published again at ${value}`,
       detail: `${revision.release} release, vintage of ${shortDate(revision.vintage_date)}.`,
-      ...provenance(revision),
+      ...timeCaveat(revision),
     });
     previous = revision.value;
   });
@@ -313,7 +314,7 @@ function addLatestBar(timeline: Timeline, key: string, bar: PriceBar, withheld: 
       : withheld
         ? "Price withheld on this server. The close became known when the session ended."
         : "No closing price in our data for this session.",
-    ...provenance(bar),
+    ...timeCaveat(bar),
   });
 }
 
@@ -342,7 +343,7 @@ function addFiling(
         ? `Usable from its EDGAR acceptance time, not its filing date (${shortDate(filing.filing_date)}).`
         : "Usable from its EDGAR acceptance time."
       : "Not public until EDGAR accepted it.",
-    ...provenance(filing),
+    ...timeCaveat(filing),
     link: edgarLink(filing),
   });
 }
@@ -365,7 +366,7 @@ function addAmendment(
     id: `${key}:amendment:${amendment.accession_number}`,
     label: `${amendment.form}${amends}`,
     detail: "An amendment counts only from its own acceptance time.",
-    ...provenance(amendment),
+    ...timeCaveat(amendment),
     link: edgarLink(amendment),
   });
 }
@@ -409,7 +410,7 @@ function addRevenue(
     id: `${key}:revenue:${version}:${revenue.available_at}`,
     label,
     detail: source,
-    ...provenance(revenue),
+    ...timeCaveat(revenue),
   });
 }
 
@@ -419,7 +420,7 @@ function addMembership(timeline: Timeline, key: string, membership: Membership) 
     timeNote: "effective",
     label: `Member of ${membership.universe}`,
     detail: "Membership counts from its effective date, never earlier.",
-    ...provenance(membership),
+    ...timeCaveat(membership),
     link: sourceLink(membership.source_ref),
   });
 }
@@ -430,44 +431,9 @@ function addUniverseChange(timeline: Timeline, key: string, change: UniverseChan
     timeNote: "effective",
     label: `${change.change === "joins" ? "Joins" : "Leaves"} ${change.universe}`,
     detail: "A change counts from its effective date, never earlier.",
-    ...provenance(change),
+    ...timeCaveat(change),
     link: sourceLink(change.source_ref),
   });
-}
-
-function filingLabel(family: FormFamily, filing: Filing): string {
-  const period = filing.period_of_report ? parseIsoDate(filing.period_of_report) : null;
-  const periodText = period ? formatEtShortDate(period) : null;
-  if (family === "10-K") {
-    return periodText ? `${filing.form} for the fiscal year ended ${periodText}` : `${filing.form} annual report`;
-  }
-  if (family === "10-Q") {
-    return periodText ? `${filing.form} for the quarter ended ${periodText}` : `${filing.form} quarterly report`;
-  }
-  return periodText ? `${filing.form} current report, event of ${periodText}` : `${filing.form} current report`;
-}
-
-/** A caveat and an untimed label for records whose time is a conservative default. */
-function provenance(record: { available_at: string; time_assumed: boolean }): {
-  timeNote?: string;
-  caveat?: string;
-} {
-  if (!record.time_assumed) return {};
-  const at = etDateTimeOf(record.available_at);
-  if (at && at.hour === 23 && at.minute === 59) {
-    return {
-      timeNote: "end of day, assumed",
-      caveat: "Our source gives no time of day, so this counts from the end of that day.",
-    };
-  }
-  return { caveat: "Our source gives no exact time, so this time is a conservative estimate." };
-}
-
-function edgarLink(filing: Filing): MomentEvent["link"] {
-  return {
-    href: filing.document_url ?? filing.index_url,
-    label: `EDGAR ${filing.accession_number}`,
-  };
 }
 
 function sourceLink(sourceRef: string): MomentEvent["link"] {
@@ -484,12 +450,4 @@ function alfredLink(seriesId: string): MomentEvent["link"] {
 function shortDate(date: string): string {
   const parsed = parseIsoDate(date);
   return parsed ? formatEtShortDate(parsed) : date;
-}
-
-/** The instant a data version was cut, from its name, such as `20261101T202624Z`. */
-function dataVersionInstant(version: string | null): number | null {
-  const match = version ? DATA_VERSION_PATTERN.exec(version) : null;
-  if (!match) return null;
-  const [year, month, day, hour, minute, second] = match.slice(1).map(Number);
-  return Date.UTC(year, month - 1, day, hour, minute, second);
 }
