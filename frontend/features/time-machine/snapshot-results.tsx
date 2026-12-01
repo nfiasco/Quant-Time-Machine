@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { CodeIcon, DatabaseIcon, EyeOffIcon, FileTextIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  CodeIcon,
+  DatabaseIcon,
+  EyeOffIcon,
+  FileTextIcon,
+  LayersIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -200,6 +207,14 @@ function EntityCard({ entity, moment }: { entity: EntityHorizon; moment: EtDateT
           <p className="text-xs text-pretty text-muted-foreground">
             Not in our data by T: {entity.missing.join(", ")}.
           </p>
+        ) : null}
+        {entity.revisions ? (
+          <Button asChild variant="outline" size="sm" className="w-fit">
+            <Link href={entity.revisions.href}>
+              <LayersIcon data-icon="inline-start" />
+              {entity.revisions.label}
+            </Link>
+          </Button>
         ) : null}
       </CardContent>
     </Card>

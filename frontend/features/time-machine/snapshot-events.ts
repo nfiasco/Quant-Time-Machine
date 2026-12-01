@@ -25,6 +25,7 @@ import type {
 } from "@/lib/api/types";
 import { edgarLink, filingLabel } from "@/lib/filings";
 import { formatMacroValue, formatNumber, formatUsd, formatUsdMillions } from "@/lib/format";
+import { revisionsHref } from "@/lib/revisions-link";
 import {
   dataVersionInstant,
   etDateTimeOf,
@@ -53,6 +54,8 @@ export type EntityHorizon = {
   emptyNotYetKnown: string;
   /** Records our data didn't have by T, such as "a 10-K". */
   missing: string[];
+  /** A series with a value at T links to that value's revision history (S9.3). */
+  revisions?: { href: `/revisions?${string}`; label: string };
 };
 
 export type SnapshotView = {
@@ -110,7 +113,14 @@ export function buildSnapshotView(
         ? notYetKnown.series[index]
         : notYetKnown.series.find((item) => item.series_id === entry.series_id);
     const catalog = seriesCatalog.find((item) => item.series_id === entry.series_id);
-    const built = seriesHorizon(entry.series_id, entry.latest, later?.revisions ?? [], catalog, t);
+    const built = seriesHorizon(
+      entry.series_id,
+      entry.latest,
+      later?.revisions ?? [],
+      catalog,
+      t,
+      knowledgeTime,
+    );
     hidden += built.hidden;
     return built.horizon;
   });
@@ -142,9 +152,10 @@ class Timeline {
     const known = instant <= this.t;
     if (!at || Number.isNaN(instant) || known !== expectKnown) {
       this.hidden += 1;
-      return;
+      return false;
     }
     this.entries.push({ event: { ...event, at, known }, instant, order: this.entries.length });
+    return true;
   }
 
   /** The events in time order, ties in the order they were added. */
@@ -230,12 +241,13 @@ function seriesHorizon(
   revisions: MacroObservation[],
   catalog: CatalogSeries | undefined,
   t: number,
+  moment: EtDateTime,
 ): { horizon: EntityHorizon; hidden: number } {
   const key = `series-${seriesId}`;
   const timeline = new Timeline(t);
-  const about = latest ?? catalog;
 
-  if (latest) {
+  const latestIsKnown =
+    latest !== null &&
     timeline.add(true, latest.available_at, {
       id: `${key}:latest:${latest.vintage_date}`,
       label: `${formatPeriod(latest.period, latest.frequency)}: ${formatMacroValue(latest.value, latest.units)}`,
@@ -246,9 +258,8 @@ function seriesHorizon(
       ...timeCaveat(latest),
       link: alfredLink(seriesId),
     });
-  }
 
-  let previous = latest?.value ?? null;
+  let previous = latestIsKnown ? latest.value : null;
   revisions.forEach((revision, index) => {
     const value = formatMacroValue(revision.value, revision.units);
     const period = formatPeriod(revision.period, revision.frequency);
@@ -264,6 +275,7 @@ function seriesHorizon(
     previous = revision.value;
   });
 
+  const about = latestIsKnown ? latest : catalog;
   const facts = about
     ? [about.units, about.frequency, about.seasonal_adjustment, about.release].filter(Boolean)
     : [];
@@ -277,10 +289,16 @@ function seriesHorizon(
       facts,
       events: timeline.events(),
       emptyKnown: "No value had been published by T.",
-      emptyNotYetKnown: latest
+      emptyNotYetKnown: latestIsKnown
         ? "No later revision of this value in our data."
         : "Later releases aren't listed: only revisions of a value known at T are.",
       missing: [],
+      revisions: latestIsKnown
+        ? {
+            href: revisionsHref({ series: seriesId, period: latest.period, asOf: moment }),
+            label: `See every published value of ${formatPeriod(latest.period, latest.frequency)}`,
+          }
+        : undefined,
     },
     hidden: timeline.hidden,
   };
