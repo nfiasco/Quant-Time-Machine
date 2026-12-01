@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
-import type { MacroObservation, V1Response } from "@/lib/api/types";
+import type { GetResponse } from "@/lib/api/types";
 
 /**
  * An `as_of` after every vintage our data holds, to ask for all of an observation's
@@ -33,6 +33,8 @@ export function revisionsPath({
  * with a `reason` when nothing had been published. Call it from a Server Component; throws
  * like `apiFetch`, so wrap it in `settle` (lib/api/errors.ts) to render a failure instead.
  */
-export function getRevisions(params: RevisionsParams): Promise<V1Response<MacroObservation[]>> {
-  return apiFetch<V1Response<MacroObservation[]>>(revisionsPath(params), { cache: "no-store" });
+export function getRevisions(
+  params: RevisionsParams,
+): Promise<GetResponse<"/v1/macro/{series_id}/revisions">> {
+  return apiFetch(revisionsPath(params), { cache: "no-store" });
 }

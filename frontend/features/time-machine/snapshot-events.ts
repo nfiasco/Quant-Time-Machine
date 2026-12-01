@@ -152,9 +152,10 @@ class Timeline {
     const known = instant <= this.t;
     if (!at || Number.isNaN(instant) || known !== expectKnown) {
       this.hidden += 1;
-      return;
+      return false;
     }
     this.entries.push({ event: { ...event, at, known }, instant, order: this.entries.length });
+    return true;
   }
 
   /** The events in time order, ties in the order they were added. */
@@ -244,9 +245,9 @@ function seriesHorizon(
 ): { horizon: EntityHorizon; hidden: number } {
   const key = `series-${seriesId}`;
   const timeline = new Timeline(t);
-  const about = latest ?? catalog;
 
-  if (latest) {
+  const latestIsKnown =
+    latest !== null &&
     timeline.add(true, latest.available_at, {
       id: `${key}:latest:${latest.vintage_date}`,
       label: `${formatPeriod(latest.period, latest.frequency)}: ${formatMacroValue(latest.value, latest.units)}`,
@@ -257,9 +258,8 @@ function seriesHorizon(
       ...timeCaveat(latest),
       link: alfredLink(seriesId),
     });
-  }
 
-  let previous = latest?.value ?? null;
+  let previous = latestIsKnown ? latest.value : null;
   revisions.forEach((revision, index) => {
     const value = formatMacroValue(revision.value, revision.units);
     const period = formatPeriod(revision.period, revision.frequency);
@@ -275,6 +275,7 @@ function seriesHorizon(
     previous = revision.value;
   });
 
+  const about = latestIsKnown ? latest : catalog;
   const facts = about
     ? [about.units, about.frequency, about.seasonal_adjustment, about.release].filter(Boolean)
     : [];
@@ -288,11 +289,11 @@ function seriesHorizon(
       facts,
       events: timeline.events(),
       emptyKnown: "No value had been published by T.",
-      emptyNotYetKnown: latest
+      emptyNotYetKnown: latestIsKnown
         ? "No later revision of this value in our data."
         : "Later releases aren't listed: only revisions of a value known at T are.",
       missing: [],
-      revisions: latest
+      revisions: latestIsKnown
         ? {
             href: revisionsHref({ series: seriesId, period: latest.period, asOf: moment }),
             label: `See every published value of ${formatPeriod(latest.period, latest.frequency)}`,

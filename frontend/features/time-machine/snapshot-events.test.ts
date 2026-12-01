@@ -212,6 +212,19 @@ describe("buildSnapshotView keeps future records off the known side", () => {
     expect(view.hidden).toBe(1);
   });
 
+  it("omits the revision link when its observation was published after T", () => {
+    const response = snapshot();
+    const latest = response.data.known.series[0].latest;
+    if (!latest) throw new Error("fixture changed");
+    latest.available_at = "2020-06-05T09:30:01-04:00";
+
+    const view = buildSnapshotView(response);
+    expect(view.series[0].events.some((item) => item.known)).toBe(false);
+    expect(view.series[0].events[0]?.label).toBe("May 2020 revised to 13.2%");
+    expect(view.series[0].revisions).toBeUndefined();
+    expect(view.hidden).toBe(1);
+  });
+
   it("counts a record public exactly at T as known", () => {
     const response = snapshot();
     const fedfunds = response.data.known.series[1].latest;
@@ -220,6 +233,7 @@ describe("buildSnapshotView keeps future records off the known side", () => {
 
     const view = buildSnapshotView(response);
     expect(view.series[1].events[0]).toMatchObject({ known: true, label: "May 2020: 0.05%" });
+    expect(view.series[1].revisions?.href).toContain("as_of=2020-06-05T09:30");
     expect(view.hidden).toBe(0);
   });
 });

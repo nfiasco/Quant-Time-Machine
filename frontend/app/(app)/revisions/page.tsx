@@ -31,13 +31,14 @@ import {
   formatPeriod,
   instantOf,
   parseAsOf,
+  parseIsoDate,
   toAsOfParam,
 } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 export const metadata = routeMetadata(routes.revisions);
 
-type Status = "visible" | "replaced" | "later" | "published";
+type Status = ChartPoint["status"];
 
 const SERIES_PATTERN = /^[A-Z0-9_]{1,32}$/;
 
@@ -47,8 +48,8 @@ function first(value: string | string[] | undefined): string {
 
 /** A month from the form (`1990-01`) or a full date (`1990-01-01`), as the API writes it. */
 function normalizePeriod(value: string): string | null {
-  if (/^\d{4}-\d{2}$/.test(value)) return `${value}-01`;
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+  const date = /^\d{4}-\d{2}$/.test(value) ? `${value}-01` : value;
+  return parseIsoDate(date)?.year ? date : null;
 }
 
 const rowKey = (v: MacroObservation) => `${v.vintage_date}|${v.available_at}`;
@@ -60,7 +61,8 @@ function dateText(timestamp: string): string {
 
 function failureText(failure: ApiFailure): string {
   if (failure.kind === "timeout") return "The API took too long to answer.";
-  if (failure.kind === "unreachable") return "The API could not be reached. Is the backend running?";
+  if (failure.kind === "unreachable")
+    return "The API could not be reached. Is the backend running?";
   const details = failure.details.map((d) => `${d.field}: ${d.message}`).join(" ");
   return details ? `${failure.message} ${details}` : failure.message;
 }
@@ -76,15 +78,17 @@ export default async function RevisionsPage(props: PageProps<"/revisions">) {
   const series = first(params.series).toUpperCase();
   const periodInput = first(params.period);
   const period = normalizePeriod(periodInput);
-  const moment = parseAsOf(first(params.as_of) || undefined);
-  const asked = series !== "" || periodInput !== "";
-  const valid = SERIES_PATTERN.test(series) && period !== null;
+  const momentInput = first(params.as_of);
+  const moment = parseAsOf(momentInput);
+  const invalidMoment = momentInput !== "" && !moment?.year;
+  const asked = series !== "" || periodInput !== "" || momentInput !== "";
+  const validSeries = SERIES_PATTERN.test(series);
 
   const [all, atMoment] =
-    valid && period
+    validSeries && period && !invalidMoment
       ? await Promise.all([
           settle(getRevisions({ series, period, asOf: ALL_VINTAGES_AS_OF })),
-          moment ? settle(getRevisions({ series, period, asOf: toAsOfParam(moment) })) : null,
+          moment ? settle(getRevisions({ series, period, asOf: momentInput })) : null,
         ])
       : [null, null];
 
@@ -94,18 +98,43 @@ export default async function RevisionsPage(props: PageProps<"/revisions">) {
 
       <Card>
         <CardContent>
-          <form action="/revisions" method="get" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
+          <form
+            action="/revisions"
+            method="get"
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end"
+          >
             <div className="flex flex-col gap-2">
               <Label htmlFor="series">Series</Label>
-              <Input id="series" name="series" defaultValue={series} placeholder="UNRATE" autoComplete="off" required />
+              <Input
+                id="series"
+                name="series"
+                defaultValue={series}
+                placeholder="UNRATE"
+                autoComplete="off"
+                required
+              />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="period">Observation period</Label>
-              <Input id="period" name="period" type="month" defaultValue={period ? period.slice(0, 7) : ""} required />
+              <Input
+                id="period"
+                name="period"
+                type="month"
+                defaultValue={period ? period.slice(0, 7) : ""}
+                placeholder="YYYY-MM"
+                required
+              />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="as_of">Time Machine moment (optional)</Label>
-              <Input id="as_of" name="as_of" type="datetime-local" defaultValue={moment ? toAsOfParam(moment) : ""} />
+              <Label htmlFor="as_of">Time Machine moment (ET, optional)</Label>
+              <Input
+                id="as_of"
+                name="as_of"
+                type="datetime-local"
+                defaultValue={moment ? toAsOfParam(moment) : ""}
+                aria-invalid={invalidMoment || undefined}
+                aria-describedby={invalidMoment ? "revision-moment-error" : undefined}
+              />
             </div>
             <Button type="submit">Show revisions</Button>
           </form>
@@ -121,7 +150,11 @@ export default async function RevisionsPage(props: PageProps<"/revisions">) {
               revision. Try{" "}
               <Link
                 className="underline underline-offset-4"
-                href={revisionsHref({ series: "UNRATE", period: "1990-01-01", asOf: parseAsOf("1995-06-01T09:30") ?? undefined })}
+                href={revisionsHref({
+                  series: "UNRATE",
+                  period: "1990-01-01",
+                  asOf: parseAsOf("1995-06-01T09:30") ?? undefined,
+                })}
               >
                 unemployment for January 1990, as of June 1, 1995
               </Link>
@@ -129,7 +162,17 @@ export default async function RevisionsPage(props: PageProps<"/revisions">) {
             </CardDescription>
           </CardHeader>
         </Card>
-      ) : !valid || !period ? (
+      ) : invalidMoment ? (
+        <Alert variant="warning">
+          <TriangleAlertIcon />
+          <AlertTitle>Check the Time Machine moment</AlertTitle>
+          <AlertDescription>
+            <p id="revision-moment-error">
+              Enter a valid New York date and time, or leave the field blank.
+            </p>
+          </AlertDescription>
+        </Alert>
+      ) : !validSeries || !period ? (
         <Alert variant="warning">
           <TriangleAlertIcon />
           <AlertTitle>Check the series and period</AlertTitle>
@@ -153,6 +196,14 @@ export default async function RevisionsPage(props: PageProps<"/revisions">) {
             <p>{failureText(atMoment.failure)}</p>
           </AlertDescription>
         </Alert>
+      ) : all && atMoment && all.value.data_version !== atMoment.value.data_version ? (
+        <Alert variant="warning">
+          <TriangleAlertIcon />
+          <AlertTitle>The data changed while loading revisions</AlertTitle>
+          <AlertDescription>
+            <p>Refresh to compare revisions from the same data version.</p>
+          </AlertDescription>
+        </Alert>
       ) : all && all.value.data.length === 0 ? (
         <Alert>
           <TriangleAlertIcon />
@@ -160,7 +211,7 @@ export default async function RevisionsPage(props: PageProps<"/revisions">) {
             No published values for {series}, {period}
           </AlertTitle>
           <AlertDescription>
-            <p>{all.value.reason ?? "Our data has nothing for this series and month."}</p>
+            <p>Try a different series or observation period.</p>
           </AlertDescription>
         </Alert>
       ) : all ? (
@@ -194,26 +245,26 @@ function Results({
   const rows = versions.map((version, index) => {
     const key = rowKey(version);
     const status: Status =
-      known === null ? "published" : key === visibleKey ? "visible" : knownKeys.has(key) ? "replaced" : "later";
+      known === null
+        ? "published"
+        : key === visibleKey
+          ? "visible"
+          : knownKeys.has(key)
+            ? "replaced"
+            : "later";
     return { key, version, status, label: index === 0 ? "First release" : `Revision ${index}` };
   });
 
   const head = versions[0];
   const title = `${head.title}, ${formatPeriod(head.period, head.frequency)}`;
-  const points: ChartPoint[] = rows.flatMap((row) =>
-    row.version.value === null
-      ? []
-      : [
-          {
-            key: row.key,
-            time: instantOf(row.version.available_at),
-            value: row.version.value,
-            valueText: formatMacroValue(row.version.value, row.version.units),
-            dateText: dateText(row.version.available_at),
-            status: row.status,
-          },
-        ],
-  );
+  const points: ChartPoint[] = rows.map(({ key, version, status }) => ({
+    key,
+    time: instantOf(version.available_at),
+    value: version.value,
+    valueText: formatMacroValue(version.value, version.units),
+    dateText: dateText(version.available_at),
+    status,
+  }));
 
   let atMomentText: string | null = null;
   if (momentText) {
@@ -228,31 +279,46 @@ function Results({
         <CardHeader>
           <CardTitle>{title}</CardTitle>
           <CardDescription>
-            {versions.length} published {versions.length === 1 ? "value" : "values"}, oldest first.
-            {atMomentText ? ` ${atMomentText}` : " Add a Time Machine moment to see which one was visible then."}
+            {versions.length} published {versions.length === 1 ? "version" : "versions"}, oldest
+            first.
+            {atMomentText
+              ? ` ${atMomentText}`
+              : " Add a Time Machine moment to see which one was visible then."}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
-          {points.length > 0 ? (
+          {points.some((point) => point.value !== null) ? (
             <figure className="flex flex-col gap-2">
-              <RevisionChart points={points} label={`${title}: ${points.map((p) => p.valueText).join(", then ")}`} />
+              <RevisionChart points={points} label={title} />
               <figcaption className="text-xs text-muted-foreground">
-                Time runs left to right. Solid dots were public at the moment. Hollow dashed dots
-                were published later. The ring marks the value visible at the moment.
+                Time runs left to right.
+                {known
+                  ? " Solid dots were public at the moment. Hollow dashed dots were published later."
+                  : null}
+                {visible?.value != null ? " The ring marks the value visible at the moment." : null}
+                {points.some((point) => point.value === null)
+                  ? " Gaps mark releases published without a value."
+                  : null}
               </figcaption>
             </figure>
-          ) : null}
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Every release was published without a value.
+            </p>
+          )}
         </CardContent>
       </Card>
 
       <Card>
         <CardContent>
           <Table>
-            <TableCaption>Every published version of {title}. Times are New York time.</TableCaption>
+            <TableCaption>
+              Every published version of {title}. Times are New York time.
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Version</TableHead>
-                <TableHead className="text-right">Value</TableHead>
+                <TableHead className="text-right">Value ({head.units})</TableHead>
                 <TableHead>Became public</TableHead>
                 <TableHead>Vintage</TableHead>
                 {known ? <TableHead>At the moment</TableHead> : null}
@@ -265,19 +331,28 @@ function Results({
                   <TableRow
                     key={row.key}
                     aria-current={row.status === "visible" ? "true" : undefined}
-                    className={cn(row.status === "visible" && "bg-known/10", row.status === "later" && "bg-hatch-future")}
+                    className={cn(
+                      row.status === "visible" && "bg-known/10",
+                      row.status === "later" && "bg-hatch-future",
+                    )}
                   >
-                    <TableCell className="font-medium">{row.label}</TableCell>
+                    <TableHead scope="row" className="font-medium">
+                      {row.label}
+                    </TableHead>
                     <TableCell className="text-right font-mono tabular-nums">
                       {formatMacroValue(row.version.value, row.version.units)}
                     </TableCell>
                     <TableCell className="font-mono text-xs tabular-nums">
                       {when ? formatEtDateTime(when) : row.version.available_at}
                       {row.version.time_assumed ? (
-                        <span className="block text-muted-foreground">Time assumed: the source gave only the date.</span>
+                        <span className="block text-muted-foreground">
+                          Time assumed: the source gave only the date.
+                        </span>
                       ) : null}
                     </TableCell>
-                    <TableCell className="font-mono text-xs tabular-nums">{row.version.vintage_date}</TableCell>
+                    <TableCell className="font-mono text-xs tabular-nums">
+                      {row.version.vintage_date}
+                    </TableCell>
                     {known ? (
                       <TableCell>
                         {row.status === "visible" ? (
