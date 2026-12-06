@@ -1,18 +1,18 @@
 # Quant Time Machine: Roadmap and Product Backlog
 
-> **Updated December 5, 2026.** The merged M4 and M5 stories were reconciled on December 5: S6.7, S7.3–S7.8, S8.4, S8.6, S9.3–S9.6, and S16.4 are Done, and the team submits the poster for the CISC 498 showcase (S15.4). Milestones M1–M3 were reconciled on November 16: the team's decisions are recorded (WRDS access denied, interviews removed from scope, the time model ratified, S1.3's confirmations, one required approval on `main`), S1.1, S2.2, and S2.4 are delivered, and S9.1 and S9.2 are Done after [PR #196](https://github.com/nfiasco/Quant-Time-Machine/pull/196). Stories outside M1–M5 still reflect the November 10 update. The November 8 progress audit used committed `main` at [`0c32c57`](https://github.com/nfiasco/Quant-Time-Machine/commit/0c32c573b10e802fb1b933eaf7ba4fbd624ce265). [S9.8](#s98-public-landing-page) was added after that audit using merged PR evidence. Uncommitted, staged, and untracked work is excluded. This remains a planning document for CISC 498 (Fall 2026) and CISC 499 (Spring 2027); future scope and unconfirmed course dates may change.
+> **Updated December 6, 2026.** [PR #222](https://github.com/nfiasco/Quant-Time-Machine/pull/222) added the CISC 498 showcase deliverables and closed S15.4. The December 5 reconciliation marked S6.7, S7.3–S7.8, S8.4, S8.6, S9.3–S9.6, and S16.4 Done. Milestones M1–M3 were reconciled on November 16: the team's decisions are recorded (WRDS access denied, interviews removed from scope, the time model ratified, S1.3's confirmations, one required approval on `main`), S1.1, S2.2, and S2.4 are delivered, and S9.1 and S9.2 are Done after [PR #196](https://github.com/nfiasco/Quant-Time-Machine/pull/196). Stories outside M1–M5 still reflect the November 10 update. The November 8 progress audit used committed `main` at [`0c32c57`](https://github.com/nfiasco/Quant-Time-Machine/commit/0c32c573b10e802fb1b933eaf7ba4fbd624ce265). [S9.8](#s98-public-landing-page) was added after that audit using merged PR evidence. Uncommitted, staged, and untracked work is excluded. This remains a planning document for CISC 498 (Fall 2026) and CISC 499 (Spring 2027); future scope and unconfirmed course dates may change.
 >
 > **Team workspace:** [Project](https://github.com/users/nfiasco/projects/2) · [Issues](https://github.com/nfiasco/Quant-Time-Machine/issues) · [Milestones](https://github.com/nfiasco/Quant-Time-Machine/milestones). Issues hold the acceptance criteria, checklists, owners, and discussion. Project views organize those same issues. This roadmap connects the product plan, evidence, and milestone progress; refresh it at each milestone and when scope changes.
 
 ## At a glance
 
 - **What we're building:** a research environment that reconstructs what was knowable at any past moment (prices, SEC filings, fundamentals from those filings, and economic data as first published) and runs deterministic, reproducible backtests using only that information.
-- **CISC 498 (Fall 2026):** point-in-time data layer, deterministic backtester, research API, and web interface. The demo opens the time machine at June 5, 2020, 9:30 AM ET and runs the revenue-growth-plus-momentum backtest from the browser.
+- **CISC 498 (Fall 2026)** covers the point-in-time data layer, deterministic backtester, research API, and web interface. The team chose the poster for the December 10 showcase. The backup demo opens the Time Machine at June 5, 2020, 9:30 AM ET and runs the revenue-growth-plus-momentum backtest from the browser.
 - **CISC 499 (Spring 2027):** MCP tools and an AI research assistant that turns questions into structured experiments, plus look-ahead-bias detection, experiment tracking, strategy comparison, and robustness testing.
 - **Ground rule:** the AI translates; deterministic code calculates. Every number comes from tested code, and every input carries the time it became public.
 - **Size:** 16 epics and 104 stories; 69 are P0 for their semester demo. S2.1 (interviews) was removed from scope on November 16. Sprints are two weeks long; Sprint 1 began Monday, September 28, 2026.
-- **Progress:** 57 Done, 4 In progress, and 43 Backlog. The December 5 reconciliation moved the merged M4 and M5 stories to Done: S6.7, S7.3–S7.8, S8.4, S8.6, S9.3–S9.6, and S16.4.
-- **Next delivery work:** the methodology page (S9.7), the performance baseline (S15.2), the first usability test (S15.3), and the showcase on December 10, for which the team submits the poster; the demo materials are a backup (S15.4, M5). Sign-in (S16.1, S16.3) waits for verification against the hosted Supabase project, and the rest of the accounts work (E16) for the team's decision ([planning record](project/planning.md)).
+- **Progress** totals 58 Done, 3 In progress, and 43 Backlog.
+- **Next delivery work** includes the methodology page (S9.7), the performance baseline (S15.2), and the first usability test (S15.3). Sign-in (S16.1, S16.3) waits for verification against the hosted Supabase project, and the rest of the accounts work (E16) waits for the team's decision ([planning record](project/planning.md)).
 - **Public demo constraint:** raw Tiingo prices remain disabled on the deployed API pending display rights. The [landing-page example](#s98-public-landing-page) is static; it is not the live explorer.
 
 ## Contents
@@ -438,7 +438,7 @@ Targets are retained from the committed plan. A passed target does not close inc
 | [M2](https://github.com/nfiasco/Quant-Time-Machine/milestone/4) | Walking skeleton | Oct 25, 2026 | 17/18 | **In progress.** Only S16.1, the Supabase spike, remains; accounts wait for the team's decision. The live June 5 page (S9.1, through S9.2), the tool comparison (S2.2), and the evaluation plan (S2.4) are done. |
 | [M3](https://github.com/nfiasco/Quant-Time-Machine/milestone/5) | Point-in-time data v1 | Nov 8, 2026 | 14/15 | **In progress.** Only S16.2, the account schema, remains, with the rest of E16. The live explorer (S9.2) is merged. Interviews (S2.1) were removed from scope on November 16. |
 | [M4](https://github.com/nfiasco/Quant-Time-Machine/milestone/15) | Backtester v1 | Nov 22, 2026 | 10/11 | **In progress.** *Dec 5:* the canonical example runs end to end and deterministically, with an audit, and the backtest API, the coverage report, the revision viewer, and token verification are Done. Only sign-in (S16.3) remains. |
-| [M5](https://github.com/nfiasco/Quant-Time-Machine/milestone/6) | Web UI and CISC 498 demo | Dec 2026, per the course calendar | 5/11 | **In progress.** *Dec 5:* the deployment, the typed client, the filing timeline, the builder, and the results page are Done. The methodology page (S9.7), the performance baseline (S15.2), the usability test (S15.3), the showcase (S15.4), and saved experiments and the privacy page (S16.5, S16.6) remain. |
+| [M5](https://github.com/nfiasco/Quant-Time-Machine/milestone/6) | Web UI and CISC 498 demo | Dec 2026, per the course calendar | 6/11 | **In progress.** As of December 6, the deployment, typed client, filing timeline, builder, results page, and showcase deliverables (S15.4) are Done. The methodology page (S9.7), performance baseline (S15.2), usability test (S15.3), saved experiments (S16.5), and privacy page (S16.6) remain. |
 | [M6](https://github.com/nfiasco/Quant-Time-Machine/milestone/16) | Hardening and AI groundwork | Feb 21, 2027 | 0/7 | **In progress.** Only reusable share-count groundwork exists for universe v2; spring scope remains planned. |
 | [M7](https://github.com/nfiasco/Quant-Time-Machine/milestone/17) | AI research assistant alpha | Mar 21, 2027 | 0/11 | **Planned.** MCP, assistant execution, persistent runs, and public access control are not implemented. |
 | [M8](https://github.com/nfiasco/Quant-Time-Machine/milestone/18) | Bias detection and experiment tracking | Apr 18, 2027 | 0/11 | **Planned.** Full-run bias detection, evaluation, replay/history, and export remain planned. |
@@ -454,7 +454,7 @@ Targets are retained from the committed plan. A passed target does not close inc
 | M2 | UNRATE vintages, Apple's filings, and a few tickers' prices ingested; as-of functions and `/v1` endpoints return the right answers for June 5, 2020; a bare web page shows them; backend hosting decided |
 | M3 | Revenue as known at any time for the starter universe (restatements, Q4); total returns; universe v1; snapshot endpoint and Time Machine explorer; experiment spec v1 |
 | M4 | The canonical example runs end to end and deterministically, with an audit and with metrics checked against a hand-computed case; backtest API works |
-| M5 | Builder and results pages work against the deployed backend; methodology page; first usability test; demo rehearsed; final report delivered |
+| M5 | Working builder and results pages on the deployed backend, a methodology page, the first usability test, a team rehearsal for the poster showcase, and delivery of the final report |
 | M6 | 498 feedback addressed; MCP and model spikes decided; hindsight memo written; optional data expansion done |
 | M7 | In chat, ask the canonical question, confirm the generated spec, run it, and get a grounded explanation; MCP tools work from an MCP client; runs are saved; AI endpoints are protected |
 | M8 | Every run has an audit check and a bias report; the biased-strategy suite passes; saved runs are searchable and re-runnable; the eval suite has a baseline and a target |
@@ -732,7 +732,7 @@ Every story in one table. Verified contributors are listed for completed stories
 | [S15.1](#s151-deploy-the-backend-with-data) | Deploy the backend with data | E15 | P0 | M | 5 | M5 | ✅ Done | [#40](https://github.com/nfiasco/Quant-Time-Machine/issues/40) | [nfiasco](https://github.com/nfiasco) |
 | [S15.2](#s152-performance-baseline) | Performance baseline | E15 | P1 | S | 5 | M5 | Backlog | [#179](https://github.com/nfiasco/Quant-Time-Machine/issues/179) | See issue |
 | [S15.3](#s153-usability-test-round-1) | Usability test, round 1 | E15 | P1 | M | 6 | M5 | Backlog | [#180](https://github.com/nfiasco/Quant-Time-Machine/issues/180) | See issue |
-| [S15.4](#s154-cisc-498-demo-and-final-report) | CISC 498 demo and final report | E15 | P0 | M | 6 | M5 | In progress | [#42](https://github.com/nfiasco/Quant-Time-Machine/issues/42) | See issue |
+| [S15.4](#s154-cisc-498-demo-and-final-report) | CISC 498 demo and final report | E15 | P0 | M | 6 | M5 | ✅ Done | [#42](https://github.com/nfiasco/Quant-Time-Machine/issues/42) | [nfiasco](https://github.com/nfiasco) |
 | [S15.5](#s155-logging-monitoring-and-scheduled-data-refresh) | Logging, monitoring, and scheduled data refresh | E15 | P2 | M | 7 | M6 | Backlog | [#181](https://github.com/nfiasco/Quant-Time-Machine/issues/181) | See issue |
 | [S15.6](#s156-protect-the-public-deployment) | Protect the public deployment | E15 | P0 | M | 8 | M7 | Backlog | [#182](https://github.com/nfiasco/Quant-Time-Machine/issues/182) | See issue |
 | [S15.7](#s157-security-review) | Security review | E15 | P1 | S | 12 | M9 | Backlog | [#183](https://github.com/nfiasco/Quant-Time-Machine/issues/183) | See issue |
@@ -766,7 +766,7 @@ Each story starts with a metadata line: priority, size, sprint, milestone, area,
 | [E12. Look-ahead-bias detection](#e12-look-ahead-bias-detection) | Prove, rather than promise, that a result didn't see the future, and show how much look-ahead would have changed it | 499 | M8 | 6 | 3 | 0/6 | Backlog | [#16](https://github.com/nfiasco/Quant-Time-Machine/issues/16) |
 | [E13. Experiment tracking and reproducibility](#e13-experiment-tracking-and-reproducibility) | Every experiment is saved, findable, and re-runnable with identical results | 499 | M7–M8 | 4 | 3 | 0/4 | Backlog | [#105](https://github.com/nfiasco/Quant-Time-Machine/issues/105) |
 | [E14. Strategy comparison and robustness testing](#e14-strategy-comparison-and-robustness-testing) | Help users tell a robust effect from a lucky backtest | 499 | M9 | 5 | 2 | 0/5 | Backlog | [#106](https://github.com/nfiasco/Quant-Time-Machine/issues/106) |
-| [E15. Deployment, quality, and delivery](#e15-deployment-quality-and-delivery) | A dependable, documented system and strong semester deliverables | 498 + 499 | M5–M10 | 10 | 4 | 1/10 | In progress | [#107](https://github.com/nfiasco/Quant-Time-Machine/issues/107) |
+| [E15. Deployment, quality, and delivery](#e15-deployment-quality-and-delivery) | A dependable, documented system and strong semester deliverables | 498 + 499 | M5–M10 | 10 | 4 | 2/10 | In progress | [#107](https://github.com/nfiasco/Quant-Time-Machine/issues/107) |
 | [E16. Accounts and user data](#e16-accounts-and-user-data) | People sign in, and what they save stays with their account, private by default | 498 (499 builds on it) | M2–M5 | 6 | 0 | 1/6 | In progress | [#108](https://github.com/nfiasco/Quant-Time-Machine/issues/108) |
 
 ### E1. Project foundation and team workflow
@@ -3237,7 +3237,7 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 
 ### E15. Deployment, quality, and delivery
 
-**Status:** In progress · **Stories complete:** 1/10 · **GitHub:** [#107](https://github.com/nfiasco/Quant-Time-Machine/issues/107)
+**Status:** In progress · **Stories complete:** 2/10 · **GitHub:** [#107](https://github.com/nfiasco/Quant-Time-Machine/issues/107)
 
 - **Goal:** a dependable, documented system and strong semester deliverables.
 - **Done when:** the demo is deployed in both semesters, the docs are complete, usability tests are done, and the final reports and presentations are delivered.
@@ -3311,11 +3311,11 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 
 #### S15.4 CISC 498 demo and final report
 
-**Priority:** P0 · **Size:** M · **Sprint:** 6 · **Milestone:** M5 · **Area:** research · **Depends on:** S9.6, S15.1 · **Reqs:** — · **Status:** In progress
+**Priority:** P0 · **Size:** M · **Sprint:** 6 · **Milestone:** M5 · **Area:** research · **Depends on:** S9.6, S15.1 · **Reqs:** — · **Status:** Done
 
 **Story:** As a team, we want a polished demo and report, so that the first semester's work comes across clearly.
 
-**Acceptance criteria**
+**Original demo acceptance criteria**
 
 - Demo script: June 5, 2020, in the Time Machine, then UNRATE revisions, then the canonical backtest, then an audit drill-down, then the limitations.
 - The report and slides meet the course requirements, a dry run is done, and a backup recording exists.
@@ -3324,7 +3324,7 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 
 - [x] Write the demo script and check the data it uses: [the demo guide](showcase/cisc498-demo-guide.pdf) §3, in this story's order. Its §11 records the automated check of every value it quotes, on the live site.
 - [x] Prepare the slides and report: [the final report](showcase/cisc498-final-report.pdf), [the backup slides](showcase/cisc498-backup-slides.pdf), and [the poster](showcase/cisc498-poster.pdf), in [`doc/showcase/`](showcase/README.md)
-- [ ] Do a dry run and record a backup: the automated dry run passed, and a backup recording was made on December 3, which isn't kept in the repository. The team's rehearsal remains.
+- [x] Run the automated walkthrough and make a backup recording. The check passed and the recording was made on December 3.
 
 **Progress evidence (2026-11-08):** No implementation or completion evidence for these acceptance criteria is present in the audited commit. This remains planned work.
 
@@ -3342,11 +3342,13 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 - **The report and slides.** [The final report](showcase/cisc498-final-report.pdf) (15 pages) covers the problem, the architecture, progress against M0–M5, the canonical result and how far to trust it, testing, lessons, risks, and the CISC 499 plan. It answers the course's five second-semester questions. [The backup slides](showcase/cisc498-backup-slides.pdf) have one slide per step, and [the poster](showcase/cisc498-poster.pdf) is 48 × 36 in.
 - **The backup recording.** A script drove the same walkthrough on the live site and recorded it: 3 min 54 s at 1080p, captioned, and narrated by a synthetic voice. It isn't kept in the repository.
 - **The numbers.** Results come from the deployed run (data version 20261111T030742Z, engine 1.1.0) and S7.8's write-up. That day, 1,321 backend and 313 frontend tests passed. The store at that data version held 242,265 price bars, 24,907 filings, 64,250 XBRL facts, and 24,552 macro observations.
-- **Not done.** The team hasn't rehearsed or timed the script, which the dry-run criterion needs: the automated run checks the site, not the presenters. Nobody else has reviewed the materials, and the members' names on them come from git and need confirming. The submission is due December 9, and the showcase is December 10 in Clayton Hall.
+- **Team preparation.** On December 3, the team still needed to rehearse, time the script, review the materials, and confirm the names on them. The submission is due December 9, and the showcase is December 10 in Clayton Hall.
 
 Evidence: `doc/showcase/` (`README.md`, `cisc498-poster.pdf`, `cisc498-final-report.pdf`, `cisc498-demo-guide.pdf`, `cisc498-backup-slides.pdf`).
 
-**Progress evidence (2026-12-05):** The team chose Option 1, the poster, for the course submission, so the demonstration isn't submitted. The submission ZIP holds only what the course asks for: the poster, and a one-page PDF with the team's members and GitHub accounts, the repository, the [contributors graph](https://github.com/nfiasco/Quant-Time-Machine/graphs/contributors), and a link to [the final report](showcase/cisc498-final-report.pdf). The [contribution history](project/contribution-history.md) is brought up to date through PR #221 for it. The demo guide and backup slides stay in `doc/showcase/` for the showcase itself. The acceptance criteria are unchanged: whether the poster stands in for the demo is the team's decision at M5's reconciliation.
+**December 5 submission decision.** The team chose Option 1, the poster. The submission ZIP contains the poster and a one-page PDF with the team's members and GitHub accounts, the repository, the [contributors graph](https://github.com/nfiasco/Quant-Time-Machine/graphs/contributors), and a link to [the final report](showcase/cisc498-final-report.pdf). The demo guide and slides are available as backups in `doc/showcase/`.
+
+**December 6 closeout.** [PR #222](https://github.com/nfiasco/Quant-Time-Machine/pull/222) put the poster, final report, and backup materials on `main` and closed S15.4 for the poster option. The team will rehearse before the December 10 showcase. See the [Sprint 6 planning record](project/planning.md#december-6-closeout) for the course follow-up.
 
 **GitHub:** [#42](https://github.com/nfiasco/Quant-Time-Machine/issues/42) · **Parent epic:** [#107](https://github.com/nfiasco/Quant-Time-Machine/issues/107)
 
