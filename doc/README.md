@@ -21,8 +21,12 @@ Start with the [project README](../README.md#getting-started) to run the app, or
 - [GitHub workflow](project/github-workflow.md): issue and PR metadata, project views, and automation.
 - [GitHub settings](project/github-settings.md): repository checks and maintenance.
 - [Discussions](project/discussions.md): where to ask questions and propose changes.
-- [Contribution history](project/contribution-history.md): completed stories, contributors, and merged PR evidence.
+- [Contribution history](project/contribution-history.md): what each member built, the lines of code and documentation each wrote, and every completed story and pull request, with its contributors.
 - [Planning record](project/planning.md): scope decisions, owners, and carry-over from each sprint planning.
+
+## Course deliverables
+
+- [CISC 498 showcase](showcase/README.md): the poster, the final report, the demo script, and backup slides for the December 10, 2026 showcase (S15.4).
 
 ## Research notes
 

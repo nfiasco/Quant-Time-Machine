@@ -1,6 +1,6 @@
 # Quant Time Machine: Roadmap and Product Backlog
 
-> **Updated November 16, 2026.** Milestones M1–M3 were reconciled on November 16: the team's decisions are recorded (WRDS access denied, interviews removed from scope, the time model ratified, S1.3's confirmations, one required approval on `main`), S1.1, S2.2, and S2.4 are delivered, and S9.1 and S9.2 are Done after [PR #196](https://github.com/nfiasco/Quant-Time-Machine/pull/196). Stories outside M1–M3 still reflect the November 10 update. The November 8 progress audit used committed `main` at [`0c32c57`](https://github.com/nfiasco/Quant-Time-Machine/commit/0c32c573b10e802fb1b933eaf7ba4fbd624ce265). [S9.8](#s98-public-landing-page) was added after that audit using merged PR evidence. Uncommitted, staged, and untracked work is excluded. This remains a planning document for CISC 498 (Fall 2026) and CISC 499 (Spring 2027); future scope and unconfirmed course dates may change.
+> **Updated December 5, 2026.** The merged M4 and M5 stories were reconciled on December 5: S6.7, S7.3–S7.8, S8.4, S8.6, S9.3–S9.6, and S16.4 are Done, and the team submits the poster for the CISC 498 showcase (S15.4). Milestones M1–M3 were reconciled on November 16: the team's decisions are recorded (WRDS access denied, interviews removed from scope, the time model ratified, S1.3's confirmations, one required approval on `main`), S1.1, S2.2, and S2.4 are delivered, and S9.1 and S9.2 are Done after [PR #196](https://github.com/nfiasco/Quant-Time-Machine/pull/196). Stories outside M1–M5 still reflect the November 10 update. The November 8 progress audit used committed `main` at [`0c32c57`](https://github.com/nfiasco/Quant-Time-Machine/commit/0c32c573b10e802fb1b933eaf7ba4fbd624ce265). [S9.8](#s98-public-landing-page) was added after that audit using merged PR evidence. Uncommitted, staged, and untracked work is excluded. This remains a planning document for CISC 498 (Fall 2026) and CISC 499 (Spring 2027); future scope and unconfirmed course dates may change.
 >
 > **Team workspace:** [Project](https://github.com/users/nfiasco/projects/2) · [Issues](https://github.com/nfiasco/Quant-Time-Machine/issues) · [Milestones](https://github.com/nfiasco/Quant-Time-Machine/milestones). Issues hold the acceptance criteria, checklists, owners, and discussion. Project views organize those same issues. This roadmap connects the product plan, evidence, and milestone progress; refresh it at each milestone and when scope changes.
 
@@ -11,8 +11,8 @@
 - **CISC 499 (Spring 2027):** MCP tools and an AI research assistant that turns questions into structured experiments, plus look-ahead-bias detection, experiment tracking, strategy comparison, and robustness testing.
 - **Ground rule:** the AI translates; deterministic code calculates. Every number comes from tested code, and every input carries the time it became public.
 - **Size:** 16 epics and 104 stories; 69 are P0 for their semester demo. S2.1 (interviews) was removed from scope on November 16. Sprints are two weeks long; Sprint 1 began Monday, September 28, 2026.
-- **Progress:** 43 Done, 3 In progress, 12 In review, and 46 Backlog. The twelve In review stories (S6.7, S7.3–S7.8, S8.4, S8.6, S9.4, S9.5, and S9.6) are merged; they move to Done at their milestone's reconciliation, M4's, or M5's for S8.6, S9.4, S9.5, and S9.6.
-- **Next delivery work:** the revision viewer (S9.3), whose chart library D8 has settled, the methodology page (S9.7), the performance baseline, the first usability test, and the demo (M5). Accounts (E16) wait for the team's decision ([planning record](project/planning.md)).
+- **Progress:** 57 Done, 4 In progress, and 43 Backlog. The December 5 reconciliation moved the merged M4 and M5 stories to Done: S6.7, S7.3–S7.8, S8.4, S8.6, S9.3–S9.6, and S16.4.
+- **Next delivery work:** the methodology page (S9.7), the performance baseline (S15.2), the first usability test (S15.3), and the showcase on December 10, for which the team submits the poster; the demo materials are a backup (S15.4, M5). Sign-in (S16.1, S16.3) waits for verification against the hosted Supabase project, and the rest of the accounts work (E16) for the team's decision ([planning record](project/planning.md)).
 - **Public demo constraint:** raw Tiingo prices remain disabled on the deployed API pending display rights. The [landing-page example](#s98-public-landing-page) is static; it is not the live explorer.
 
 ## Contents
@@ -88,10 +88,10 @@ Set on November 16, 2026 (S2.4). The [evaluation plan](research/evaluation-plan.
 | Foundation and CI | Next.js/React frontend, FastAPI backend, locked dependencies, templates, license, READMEs, backend lint/format/tests, frontend lint/format/tests/build, and container build/start checks | None. *Nov 16:* Prettier's format check and Vitest run in CI (S1.1); one required approval on `main` (S1.4) and S1.3's confirmations are done |
 | Point-in-time core | Append-only Parquet/DuckDB store; knowledge-time enforcement; provenance, raw cache, NYSE calendar, access logs, golden fixtures, and pinned data versions | None. *Nov 16:* the team ratified the time model (S3.1) |
 | Data | Six macro series with vintages and release times; filing histories and identities; XBRL metrics, quarter derivation/restatements; raw-price ingestion, corporate actions, total returns, and 50-company universe v1 | Optional catalog, bulk-data, and universe expansion later. *Nov 17:* the configurable delisting rule and the coverage reports (S6.7) are in review |
-| API | `/v1` prices, macro/revisions, filings/latest, fundamentals, snapshot, and catalog routes, with OpenAPI examples and tests | None. *Nov 16:* run submission, background runs, and the results and audit endpoints (S8.4) are in review. *Nov 19:* generated TypeScript types and the cache of as-of answers (S8.6) are in review |
-| Backtester | Experiment spec v1, JSON Schema, decision/fill schedule, and total-return utilities | Simulation loop, signal calculations, portfolios/costs, performance metrics, run records, audit, and canonical end-to-end run (S7.3–S7.8) |
-| Web | [Public landing page](#s98-public-landing-page), app shell, dashboard health check, initial builder form/preset/validation, and sign-in/sign-up UI | Methodology and real accounts. Most planned routes still render placeholders. *Nov 10:* the live Time Machine explorer (S9.2) is merged. *Nov 19:* the catalog-backed builder, which runs what it builds and shows the run's progress on its own page (S9.5), is in review. *Nov 24:* the results page (S9.6), with the equity curve, metrics, assumptions, warnings, and a drill-down into each rebalance's members and audit, is in review. *Nov 29:* the company filing timeline (S9.4), each 10-K and 10-Q's period end against its acceptance time, with its lag and amendments beside it, is in review. |
-| Accounts | Supabase CLI configuration and auth forms exist | Hosted setup record, migrations, RLS, token verification, real sessions, saved experiments, privacy/account deletion (E16) |
+| API | `/v1` prices, macro/revisions, filings/latest, fundamentals, snapshot, and catalog routes, with OpenAPI examples and tests | None. *Nov 16:* run submission, background runs, and the results and audit endpoints (S8.4) are in review. *Nov 19:* generated TypeScript types and the cache of as-of answers (S8.6) are in review. *Dec 5:* both are Done |
+| Backtester | Experiment spec v1, JSON Schema, decision/fill schedule, and total-return utilities | Simulation loop, signal calculations, portfolios/costs, performance metrics, run records, audit, and canonical end-to-end run (S7.3–S7.8). *Dec 5:* all six are Done, and the canonical example runs end to end with an audit |
+| Web | [Public landing page](#s98-public-landing-page), app shell, dashboard health check, initial builder form/preset/validation, and sign-in/sign-up UI | Methodology and real accounts. Most planned routes still render placeholders. *Nov 10:* the live Time Machine explorer (S9.2) is merged. *Nov 19:* the catalog-backed builder, which runs what it builds and shows the run's progress on its own page (S9.5), is in review. *Nov 24:* the results page (S9.6), with the equity curve, metrics, assumptions, warnings, and a drill-down into each rebalance's members and audit, is in review. *Nov 29:* the company filing timeline (S9.4), each 10-K and 10-Q's period end against its acceptance time, with its lag and amendments beside it, is in review. *Dec 5:* S9.4, S9.5, and S9.6 are Done, and so is the macro revision viewer (S9.3). |
+| Accounts | Supabase CLI configuration and auth forms exist | Hosted setup record, migrations, RLS, token verification, real sessions, saved experiments, privacy/account deletion (E16). *Dec 5:* the API verifies Supabase tokens (S16.4, Done). Sign-up, sign-in, and sessions are built (S16.1, S16.3) and wait for verification against the hosted project |
 | Deployment | Railway API and persisted universe-v1 store; Vercel production points to it; upload script and post-deploy smoke workflow are committed | Background-run recovery and resource sizing wait for S8.4; raw-price display remains restricted. *Nov 29:* S8.4's part is done: the deployed API takes runs and saves them on its volume, a restart marks a run it stopped as failed, and its limits are 4 vCPU and 2 GB, set from a run on the host |
 | Validation | 713 backend tests pass in an isolated export of the audited commit; 52 network/local-data cases are excluded. Committed CI and deployment smoke runs are green. | This does not establish a completed backtester, frontend automated test suite, usability evidence, or account security. |
 
@@ -437,8 +437,8 @@ Targets are retained from the committed plan. A passed target does not close inc
 | [M1](https://github.com/nfiasco/Quant-Time-Machine/milestone/14) | Decisions and discovery | Oct 11, 2026 | 10/10 | **Done.** The team settled M1's open decisions on November 16: WRDS access was denied (S2.3), the time model was ratified (S3.1), S1.3's key and license confirmations were recorded, one required approval was adopted (S1.4), and the planning record was committed (S1.2). |
 | [M2](https://github.com/nfiasco/Quant-Time-Machine/milestone/4) | Walking skeleton | Oct 25, 2026 | 17/18 | **In progress.** Only S16.1, the Supabase spike, remains; accounts wait for the team's decision. The live June 5 page (S9.1, through S9.2), the tool comparison (S2.2), and the evaluation plan (S2.4) are done. |
 | [M3](https://github.com/nfiasco/Quant-Time-Machine/milestone/5) | Point-in-time data v1 | Nov 8, 2026 | 14/15 | **In progress.** Only S16.2, the account schema, remains, with the rest of E16. The live explorer (S9.2) is merged. Interviews (S2.1) were removed from scope on November 16. |
-| [M4](https://github.com/nfiasco/Quant-Time-Machine/milestone/15) | Backtester v1 | Nov 22, 2026 | 0/11 | **In progress.** Spec/schedule prerequisites are ready; the simulation, signal, portfolio, metric, run/audit, and API delivery chain remains. |
-| [M5](https://github.com/nfiasco/Quant-Time-Machine/milestone/6) | Web UI and CISC 498 demo | Dec 2026, per the course calendar | 1/11 | **In progress.** Railway deployment is complete; builder integration, results, methodology, usability, accounts, and course delivery remain. |
+| [M4](https://github.com/nfiasco/Quant-Time-Machine/milestone/15) | Backtester v1 | Nov 22, 2026 | 10/11 | **In progress.** *Dec 5:* the canonical example runs end to end and deterministically, with an audit, and the backtest API, the coverage report, the revision viewer, and token verification are Done. Only sign-in (S16.3) remains. |
+| [M5](https://github.com/nfiasco/Quant-Time-Machine/milestone/6) | Web UI and CISC 498 demo | Dec 2026, per the course calendar | 5/11 | **In progress.** *Dec 5:* the deployment, the typed client, the filing timeline, the builder, and the results page are Done. The methodology page (S9.7), the performance baseline (S15.2), the usability test (S15.3), the showcase (S15.4), and saved experiments and the privacy page (S16.5, S16.6) remain. |
 | [M6](https://github.com/nfiasco/Quant-Time-Machine/milestone/16) | Hardening and AI groundwork | Feb 21, 2027 | 0/7 | **In progress.** Only reusable share-count groundwork exists for universe v2; spring scope remains planned. |
 | [M7](https://github.com/nfiasco/Quant-Time-Machine/milestone/17) | AI research assistant alpha | Mar 21, 2027 | 0/11 | **Planned.** MCP, assistant execution, persistent runs, and public access control are not implemented. |
 | [M8](https://github.com/nfiasco/Quant-Time-Machine/milestone/18) | Bias detection and experiment tracking | Apr 18, 2027 | 0/11 | **Planned.** Full-run bias detection, evaluation, replay/history, and export remain planned. |
@@ -678,27 +678,27 @@ Every story in one table. Verified contributors are listed for completed stories
 | [S6.4](#s64-total-returns-without-look-ahead) | Total returns without look-ahead | E6 | P0 | M | 3 | M3 | ✅ Done | [#137](https://github.com/nfiasco/Quant-Time-Machine/issues/137) | [nfiasco](https://github.com/nfiasco) |
 | [S6.5](#s65-point-in-time-universe-v1) | Point-in-time universe v1 | E6 | P0 | M | 2–3 | M3 | ✅ Done | [#138](https://github.com/nfiasco/Quant-Time-Machine/issues/138) | [nfiasco](https://github.com/nfiasco) |
 | [S6.6](#s66-universe-v2-top-n-by-market-cap-as-of-each-date) | Universe v2: top N by market cap as of each date | E6 | P1 | L | 7 | M6 | In progress | [#139](https://github.com/nfiasco/Quant-Time-Machine/issues/139) | See issue |
-| [S6.7](#s67-delistings-and-coverage-report) | Delistings and coverage report | E6 | P1 | M | 4 | M4 | In review | [#140](https://github.com/nfiasco/Quant-Time-Machine/issues/140) | See issue |
+| [S6.7](#s67-delistings-and-coverage-report) | Delistings and coverage report | E6 | P1 | M | 4 | M4 | ✅ Done | [#140](https://github.com/nfiasco/Quant-Time-Machine/issues/140) | [nfiasco](https://github.com/nfiasco) |
 | [S7.1](#s71-experiment-spec-v1) | Experiment spec v1 | E7 | P0 | M | 3 | M3 | ✅ Done | [#141](https://github.com/nfiasco/Quant-Time-Machine/issues/141) | [nfiasco](https://github.com/nfiasco) |
 | [S7.2](#s72-rebalance-schedule-and-decision-and-fill-timing) | Rebalance schedule and decision and fill timing | E7 | P0 | S | 3 | M3 | ✅ Done | [#142](https://github.com/nfiasco/Quant-Time-Machine/issues/142) | [nfiasco](https://github.com/nfiasco) |
-| [S7.3](#s73-simulation-loop) | Simulation loop | E7 | P0 | L | 4 | M4 | In review | [#30](https://github.com/nfiasco/Quant-Time-Machine/issues/30) | See issue |
-| [S7.4](#s74-signal-library-v1) | Signal library v1 | E7 | P0 | M | 4 | M4 | In review | [#31](https://github.com/nfiasco/Quant-Time-Machine/issues/31) | See issue |
-| [S7.5](#s75-portfolio-construction-and-costs) | Portfolio construction and costs | E7 | P0 | M | 4 | M4 | In review | [#143](https://github.com/nfiasco/Quant-Time-Machine/issues/143) | See issue |
-| [S7.6](#s76-metrics-and-benchmark-comparison) | Metrics and benchmark comparison | E7 | P0 | M | 4 | M4 | In review | [#32](https://github.com/nfiasco/Quant-Time-Machine/issues/32) | See issue |
-| [S7.7](#s77-run-records-determinism-and-audit-log) | Run records, determinism, and audit log | E7 | P0 | M | 4 | M4 | In review | [#36](https://github.com/nfiasco/Quant-Time-Machine/issues/36) | See issue |
-| [S7.8](#s78-run-the-canonical-example-end-to-end) | Run the canonical example end to end | E7 | P0 | S | 4 | M4 | In review | [#144](https://github.com/nfiasco/Quant-Time-Machine/issues/144) | See issue |
+| [S7.3](#s73-simulation-loop) | Simulation loop | E7 | P0 | L | 4 | M4 | ✅ Done | [#30](https://github.com/nfiasco/Quant-Time-Machine/issues/30) | [nfiasco](https://github.com/nfiasco) |
+| [S7.4](#s74-signal-library-v1) | Signal library v1 | E7 | P0 | M | 4 | M4 | ✅ Done | [#31](https://github.com/nfiasco/Quant-Time-Machine/issues/31) | [nfiasco](https://github.com/nfiasco) |
+| [S7.5](#s75-portfolio-construction-and-costs) | Portfolio construction and costs | E7 | P0 | M | 4 | M4 | ✅ Done | [#143](https://github.com/nfiasco/Quant-Time-Machine/issues/143) | [nfiasco](https://github.com/nfiasco) |
+| [S7.6](#s76-metrics-and-benchmark-comparison) | Metrics and benchmark comparison | E7 | P0 | M | 4 | M4 | ✅ Done | [#32](https://github.com/nfiasco/Quant-Time-Machine/issues/32) | [nfiasco](https://github.com/nfiasco) |
+| [S7.7](#s77-run-records-determinism-and-audit-log) | Run records, determinism, and audit log | E7 | P0 | M | 4 | M4 | ✅ Done | [#36](https://github.com/nfiasco/Quant-Time-Machine/issues/36) | [nfiasco](https://github.com/nfiasco) |
+| [S7.8](#s78-run-the-canonical-example-end-to-end) | Run the canonical example end to end | E7 | P0 | S | 4 | M4 | ✅ Done | [#144](https://github.com/nfiasco/Quant-Time-Machine/issues/144) | [nfiasco](https://github.com/nfiasco) |
 | [S8.1](#s81-api-conventions) | API conventions | E8 | P0 | S | 2 | M2 | ✅ Done | [#23](https://github.com/nfiasco/Quant-Time-Machine/issues/23) | [nfiasco](https://github.com/nfiasco) |
 | [S8.2](#s82-as-of-data-endpoints) | As-of data endpoints | E8 | P0 | M | 2–3 | M3 | ✅ Done | [#24](https://github.com/nfiasco/Quant-Time-Machine/issues/24) | [nfiasco](https://github.com/nfiasco) |
 | [S8.3](#s83-knowledge-snapshot-endpoint) | Knowledge snapshot endpoint | E8 | P0 | M | 3 | M3 | ✅ Done | [#145](https://github.com/nfiasco/Quant-Time-Machine/issues/145) | [nfiasco](https://github.com/nfiasco) |
-| [S8.4](#s84-backtest-endpoints) | Backtest endpoints | E8 | P0 | M | 4 | M4 | In review | [#25](https://github.com/nfiasco/Quant-Time-Machine/issues/25) | See issue |
+| [S8.4](#s84-backtest-endpoints) | Backtest endpoints | E8 | P0 | M | 4 | M4 | ✅ Done | [#25](https://github.com/nfiasco/Quant-Time-Machine/issues/25) | [nfiasco](https://github.com/nfiasco) |
 | [S8.5](#s85-catalog-endpoints) | Catalog endpoints | E8 | P0 | S | 3 | M3 | ✅ Done | [#146](https://github.com/nfiasco/Quant-Time-Machine/issues/146) | [nfiasco](https://github.com/nfiasco) |
-| [S8.6](#s86-typed-client-and-response-caching) | Typed client and response caching | E8 | P2 | S | 5 | M5 | In review | [#147](https://github.com/nfiasco/Quant-Time-Machine/issues/147) | See issue |
+| [S8.6](#s86-typed-client-and-response-caching) | Typed client and response caching | E8 | P2 | S | 5 | M5 | ✅ Done | [#147](https://github.com/nfiasco/Quant-Time-Machine/issues/147) | [nfiasco](https://github.com/nfiasco) |
 | [S9.1](#s91-app-shell-and-api-client) | App shell and API client | E9 | P0 | S | 2 | M2 | ✅ Done | [#148](https://github.com/nfiasco/Quant-Time-Machine/issues/148) | [ariudel](https://github.com/ariudel), [nfiasco](https://github.com/nfiasco) |
 | [S9.2](#s92-time-machine-explorer) | Time Machine explorer | E9 | P0 | L | 3 | M3 | ✅ Done | [#35](https://github.com/nfiasco/Quant-Time-Machine/issues/35) | [nfiasco](https://github.com/nfiasco) |
-| [S9.3](#s93-macro-revision-viewer) | Macro revision viewer | E9 | P1 | M | 4 | M4 | Backlog | [#149](https://github.com/nfiasco/Quant-Time-Machine/issues/149) | See issue |
-| [S9.4](#s94-company-filing-timeline) | Company filing timeline | E9 | P2 | M | 5 | M5 | In review | [#150](https://github.com/nfiasco/Quant-Time-Machine/issues/150) | See issue |
-| [S9.5](#s95-backtest-builder) | Backtest builder | E9 | P0 | L | 5 | M5 | In review | [#33](https://github.com/nfiasco/Quant-Time-Machine/issues/33) | See issue |
-| [S9.6](#s96-backtest-results-page) | Backtest results page | E9 | P0 | L | 5 | M5 | In review | [#34](https://github.com/nfiasco/Quant-Time-Machine/issues/34) | See issue |
+| [S9.3](#s93-macro-revision-viewer) | Macro revision viewer | E9 | P1 | M | 4 | M4 | ✅ Done | [#149](https://github.com/nfiasco/Quant-Time-Machine/issues/149) | [ariudel](https://github.com/ariudel), [nfiasco](https://github.com/nfiasco) |
+| [S9.4](#s94-company-filing-timeline) | Company filing timeline | E9 | P2 | M | 5 | M5 | ✅ Done | [#150](https://github.com/nfiasco/Quant-Time-Machine/issues/150) | [nfiasco](https://github.com/nfiasco) |
+| [S9.5](#s95-backtest-builder) | Backtest builder | E9 | P0 | L | 5 | M5 | ✅ Done | [#33](https://github.com/nfiasco/Quant-Time-Machine/issues/33) | [jacobchacko05](https://github.com/jacobchacko05), [nfiasco](https://github.com/nfiasco) |
+| [S9.6](#s96-backtest-results-page) | Backtest results page | E9 | P0 | L | 5 | M5 | ✅ Done | [#34](https://github.com/nfiasco/Quant-Time-Machine/issues/34) | [nfiasco](https://github.com/nfiasco) |
 | [S9.7](#s97-methodology-page) | Methodology page | E9 | P1 | S | 5 | M5 | Backlog | [#151](https://github.com/nfiasco/Quant-Time-Machine/issues/151) | See issue |
 | [S9.8](#s98-public-landing-page) | Public landing page | E9 | P1 | M | 3 | M2 | ✅ Done | [#203](https://github.com/nfiasco/Quant-Time-Machine/issues/203) | [iguy1](https://github.com/iguy1), [nfiasco](https://github.com/nfiasco) |
 | [S10.1](#s101-spike-mcp-server-setup) | Spike: MCP server setup | E10 | P0 | S | 7 | M6 | Backlog | [#152](https://github.com/nfiasco/Quant-Time-Machine/issues/152) | See issue |
@@ -732,7 +732,7 @@ Every story in one table. Verified contributors are listed for completed stories
 | [S15.1](#s151-deploy-the-backend-with-data) | Deploy the backend with data | E15 | P0 | M | 5 | M5 | ✅ Done | [#40](https://github.com/nfiasco/Quant-Time-Machine/issues/40) | [nfiasco](https://github.com/nfiasco) |
 | [S15.2](#s152-performance-baseline) | Performance baseline | E15 | P1 | S | 5 | M5 | Backlog | [#179](https://github.com/nfiasco/Quant-Time-Machine/issues/179) | See issue |
 | [S15.3](#s153-usability-test-round-1) | Usability test, round 1 | E15 | P1 | M | 6 | M5 | Backlog | [#180](https://github.com/nfiasco/Quant-Time-Machine/issues/180) | See issue |
-| [S15.4](#s154-cisc-498-demo-and-final-report) | CISC 498 demo and final report | E15 | P0 | M | 6 | M5 | Backlog | [#42](https://github.com/nfiasco/Quant-Time-Machine/issues/42) | See issue |
+| [S15.4](#s154-cisc-498-demo-and-final-report) | CISC 498 demo and final report | E15 | P0 | M | 6 | M5 | In progress | [#42](https://github.com/nfiasco/Quant-Time-Machine/issues/42) | See issue |
 | [S15.5](#s155-logging-monitoring-and-scheduled-data-refresh) | Logging, monitoring, and scheduled data refresh | E15 | P2 | M | 7 | M6 | Backlog | [#181](https://github.com/nfiasco/Quant-Time-Machine/issues/181) | See issue |
 | [S15.6](#s156-protect-the-public-deployment) | Protect the public deployment | E15 | P0 | M | 8 | M7 | Backlog | [#182](https://github.com/nfiasco/Quant-Time-Machine/issues/182) | See issue |
 | [S15.7](#s157-security-review) | Security review | E15 | P1 | S | 12 | M9 | Backlog | [#183](https://github.com/nfiasco/Quant-Time-Machine/issues/183) | See issue |
@@ -742,7 +742,7 @@ Every story in one table. Verified contributors are listed for completed stories
 | [S16.1](#s161-spike-set-up-supabase-migrations-and-sign-in) | Spike: set up Supabase, migrations, and sign-in | E16 | P1 | S | 2 | M2 | In progress | [#186](https://github.com/nfiasco/Quant-Time-Machine/issues/186) | See issue |
 | [S16.2](#s162-user-data-schema-with-row-level-security) | User-data schema with row-level security | E16 | P1 | M | 3 | M3 | Backlog | [#22](https://github.com/nfiasco/Quant-Time-Machine/issues/22) | See issue |
 | [S16.3](#s163-sign-up-sign-in-and-sign-out) | Sign-up, sign-in, and sign-out | E16 | P1 | M | 4 | M4 | In progress | [#187](https://github.com/nfiasco/Quant-Time-Machine/issues/187) | See issue |
-| [S16.4](#s164-the-backend-knows-who-is-calling) | The backend knows who is calling | E16 | P1 | S | 4 | M4 | Backlog | [#188](https://github.com/nfiasco/Quant-Time-Machine/issues/188) | See issue |
+| [S16.4](#s164-the-backend-knows-who-is-calling) | The backend knows who is calling | E16 | P1 | S | 4 | M4 | ✅ Done | [#188](https://github.com/nfiasco/Quant-Time-Machine/issues/188) | [iguy1](https://github.com/iguy1) |
 | [S16.5](#s165-save-and-reopen-experiments) | Save and reopen experiments | E16 | P1 | M | 5 | M5 | Backlog | [#189](https://github.com/nfiasco/Quant-Time-Machine/issues/189) | See issue |
 | [S16.6](#s166-privacy-page-and-account-deletion) | Privacy page and account deletion | E16 | P1 | S | 5 | M5 | Backlog | [#190](https://github.com/nfiasco/Quant-Time-Machine/issues/190) | See issue |
 
@@ -757,17 +757,17 @@ Each story starts with a metadata line: priority, size, sprint, milestone, area,
 | [E3. Point-in-time core and time model](#e3-point-in-time-core-and-time-model) | A single, tested way to ask "what was known at time *T*?" that every other part of the system uses | 498 | M1–M3 | 7 | 7 | 7/7 | ✅ Done | [#13](https://github.com/nfiasco/Quant-Time-Machine/issues/13) |
 | [E4. Vintage macroeconomic data (ALFRED/FRED)](#e4-vintage-macroeconomic-data-alfredfred) | Economic series exactly as they were published at any past moment | 498 + 499 | M1–M3, M6 | 6 | 4 | 5/6 | In progress | [#99](https://github.com/nfiasco/Quant-Time-Machine/issues/99) |
 | [E5. SEC filings and point-in-time fundamentals (EDGAR/XBRL)](#e5-sec-filings-and-point-in-time-fundamentals-edgarxbrl) | Know which filings and reported numbers existed at any moment | 498 + 499 | M1–M3, M6 | 8 | 7 | 7/8 | In progress | [#100](https://github.com/nfiasco/Quant-Time-Machine/issues/100) |
-| [E6. Market prices, corporate actions, and universe](#e6-market-prices-corporate-actions-and-universe) | Honest daily prices and returns for a universe that reflects what existed at the time | 498 + 499 | M1–M4, M6 | 7 | 5 | 5/7 | In progress | [#101](https://github.com/nfiasco/Quant-Time-Machine/issues/101) |
-| [E7. Deterministic backtesting engine v1](#e7-deterministic-backtesting-engine-v1) | Turn a structured experiment into reproducible results using only point-in-time data | 498 | M3–M4 | 8 | 8 | 2/8 | In progress | [#14](https://github.com/nfiasco/Quant-Time-Machine/issues/14) |
-| [E8. Research API](#e8-research-api) | Expose point-in-time data and backtests over HTTP for the web app, and later for the MCP server | 498 | M2–M5 | 6 | 5 | 4/6 | In progress | [#102](https://github.com/nfiasco/Quant-Time-Machine/issues/102) |
-| [E9. Web interface v1](#e9-web-interface-v1) | Make point-in-time research visible and usable without writing code | 498 | M2–M5 | 8 | 4 | 3/8 | In progress | [#15](https://github.com/nfiasco/Quant-Time-Machine/issues/15) |
+| [E6. Market prices, corporate actions, and universe](#e6-market-prices-corporate-actions-and-universe) | Honest daily prices and returns for a universe that reflects what existed at the time | 498 + 499 | M1–M4, M6 | 7 | 5 | 6/7 | In progress | [#101](https://github.com/nfiasco/Quant-Time-Machine/issues/101) |
+| [E7. Deterministic backtesting engine v1](#e7-deterministic-backtesting-engine-v1) | Turn a structured experiment into reproducible results using only point-in-time data | 498 | M3–M4 | 8 | 8 | 8/8 | ✅ Done | [#14](https://github.com/nfiasco/Quant-Time-Machine/issues/14) |
+| [E8. Research API](#e8-research-api) | Expose point-in-time data and backtests over HTTP for the web app, and later for the MCP server | 498 | M2–M5 | 6 | 5 | 6/6 | ✅ Done | [#102](https://github.com/nfiasco/Quant-Time-Machine/issues/102) |
+| [E9. Web interface v1](#e9-web-interface-v1) | Make point-in-time research visible and usable without writing code | 498 | M2–M5 | 8 | 4 | 7/8 | In progress | [#15](https://github.com/nfiasco/Quant-Time-Machine/issues/15) |
 | [E10. MCP server: point-in-time tools](#e10-mcp-server-point-in-time-tools) | Let AI clients use the data and engine only through safe, time-bounded tools | 499 | M6–M7 | 5 | 4 | 0/5 | Backlog | [#103](https://github.com/nfiasco/Quant-Time-Machine/issues/103) |
 | [E11. AI research assistant](#e11-ai-research-assistant) | Turn research questions into structured, confirmed experiments, while the engine does the math | 499 | M6–M8 | 8 | 7 | 0/8 | Backlog | [#104](https://github.com/nfiasco/Quant-Time-Machine/issues/104) |
 | [E12. Look-ahead-bias detection](#e12-look-ahead-bias-detection) | Prove, rather than promise, that a result didn't see the future, and show how much look-ahead would have changed it | 499 | M8 | 6 | 3 | 0/6 | Backlog | [#16](https://github.com/nfiasco/Quant-Time-Machine/issues/16) |
 | [E13. Experiment tracking and reproducibility](#e13-experiment-tracking-and-reproducibility) | Every experiment is saved, findable, and re-runnable with identical results | 499 | M7–M8 | 4 | 3 | 0/4 | Backlog | [#105](https://github.com/nfiasco/Quant-Time-Machine/issues/105) |
 | [E14. Strategy comparison and robustness testing](#e14-strategy-comparison-and-robustness-testing) | Help users tell a robust effect from a lucky backtest | 499 | M9 | 5 | 2 | 0/5 | Backlog | [#106](https://github.com/nfiasco/Quant-Time-Machine/issues/106) |
 | [E15. Deployment, quality, and delivery](#e15-deployment-quality-and-delivery) | A dependable, documented system and strong semester deliverables | 498 + 499 | M5–M10 | 10 | 4 | 1/10 | In progress | [#107](https://github.com/nfiasco/Quant-Time-Machine/issues/107) |
-| [E16. Accounts and user data](#e16-accounts-and-user-data) | People sign in, and what they save stays with their account, private by default | 498 (499 builds on it) | M2–M5 | 6 | 0 | 0/6 | In progress | [#108](https://github.com/nfiasco/Quant-Time-Machine/issues/108) |
+| [E16. Accounts and user data](#e16-accounts-and-user-data) | People sign in, and what they save stays with their account, private by default | 498 (499 builds on it) | M2–M5 | 6 | 0 | 1/6 | In progress | [#108](https://github.com/nfiasco/Quant-Time-Machine/issues/108) |
 
 ### E1. Project foundation and team workflow
 
@@ -1599,7 +1599,7 @@ These stories follow the open questions in sections 9 and 10 of the team's Probl
 
 ### E6. Market prices, corporate actions, and universe
 
-**Status:** In progress · **Stories complete:** 5/7 · **GitHub:** [#101](https://github.com/nfiasco/Quant-Time-Machine/issues/101)
+**Status:** In progress · **Stories complete:** 6/7 · **GitHub:** [#101](https://github.com/nfiasco/Quant-Time-Machine/issues/101)
 
 - **Goal:** honest daily prices and returns for a universe that reflects what existed at the time.
 - **Done when:** raw prices, splits, and dividends are ingested for the starter universe and benchmark, `get_price_as_of` and total returns are correct, universe v1 is point-in-time, and gaps are reported.
@@ -1752,7 +1752,7 @@ These stories follow the open questions in sections 9 and 10 of the team's Probl
 
 #### S6.7 Delistings and coverage report
 
-**Priority:** P1 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** data · **Depends on:** S6.2, S5.6 · **Reqs:** FR-D11, FR-B8 · **Status:** In review
+**Priority:** P1 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** data · **Depends on:** S6.2, S5.6 · **Reqs:** FR-D11, FR-B8 · **Status:** Done
 
 **Story:** As a researcher, I want to know where data is missing and how delistings were handled, so that I can judge how far to trust a result.
 
@@ -1783,11 +1783,15 @@ These stories follow the open questions in sections 9 and 10 of the team's Probl
 
 Evidence: `backend/app/backtest/coverage.py`, `backend/app/data/coverage.py`, `backend/app/backtest/spec.py`, `backend/app/backtest/simulation.py`, `backend/tests/test_run_coverage.py`, [run records](reference/runs.md#the-coverage-report), [portfolio](reference/portfolio.md#6-delistings).
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #214](https://github.com/nfiasco/Quant-Time-Machine/pull/214)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#140](https://github.com/nfiasco/Quant-Time-Machine/issues/140) · **Parent epic:** [#101](https://github.com/nfiasco/Quant-Time-Machine/issues/101)
 
 ### E7. Deterministic backtesting engine v1
 
-**Status:** In progress · **Stories complete:** 2/8 · **GitHub:** [#14](https://github.com/nfiasco/Quant-Time-Machine/issues/14)
+**Status:** Done · **Stories complete:** 8/8 · **GitHub:** [#14](https://github.com/nfiasco/Quant-Time-Machine/issues/14)
 
 - **Goal:** turn a structured experiment into reproducible results using only point-in-time data.
 - **Done when:** the canonical example runs end to end, the same inputs always give identical outputs, every decision's inputs are audited, and the metrics match a hand-computed case.
@@ -1843,7 +1847,7 @@ Evidence: `backend/app/backtest/coverage.py`, `backend/app/data/coverage.py`, `b
 
 #### S7.3 Simulation loop
 
-**Priority:** P0 · **Size:** L · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S7.2, S3.3, S6.4 · **Reqs:** FR-B2, FR-B8 · **Status:** In review
+**Priority:** P0 · **Size:** L · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S7.2, S3.3, S6.4 · **Reqs:** FR-B2, FR-B8 · **Status:** Done
 
 **Story:** As a researcher, I want the engine to step through history one decision at a time, so that each decision sees only what was known then.
 
@@ -1862,11 +1866,15 @@ Evidence: `backend/app/backtest/coverage.py`, `backend/app/data/coverage.py`, `b
 
 **Progress evidence (2026-11-10):** The loop runs a spec end to end on toy data, with a scripted signal, and a smoke run on the local store from 2020 to 2022 took 28 seconds for 36 decisions. The signal registry (`app/backtest/signals.py`) is empty until S7.4, so the canonical spec is rejected until then, and a test says so. Evidence: `backend/app/backtest/simulation.py`, `backend/tests/test_simulation.py`.
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #205](https://github.com/nfiasco/Quant-Time-Machine/pull/205)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#30](https://github.com/nfiasco/Quant-Time-Machine/issues/30) · **Parent epic:** [#14](https://github.com/nfiasco/Quant-Time-Machine/issues/14)
 
 #### S7.4 Signal library v1
 
-**Priority:** P0 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S4.4, S5.7, S6.3 · **Reqs:** FR-B4 · **Status:** In review
+**Priority:** P0 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S4.4, S5.7, S6.3 · **Reqs:** FR-B4 · **Status:** Done
 
 **Story:** As a researcher, I want standard, documented signals, so that I can express common hypotheses without writing code.
 
@@ -1898,11 +1906,15 @@ Evidence: `backend/app/backtest/coverage.py`, `backend/app/data/coverage.py`, `b
 
 Evidence: `backend/app/backtest/signals/`, `doc/reference/signals.md`, `backend/tests/test_momentum.py`, `backend/tests/test_revenue_growth.py`, `backend/tests/test_macro_change.py`.
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #206](https://github.com/nfiasco/Quant-Time-Machine/pull/206)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#31](https://github.com/nfiasco/Quant-Time-Machine/issues/31) · **Parent epic:** [#14](https://github.com/nfiasco/Quant-Time-Machine/issues/14)
 
 #### S7.5 Portfolio construction and costs
 
-**Priority:** P0 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S7.3 · **Reqs:** FR-B5 · **Status:** In review
+**Priority:** P0 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S7.3 · **Reqs:** FR-B5 · **Status:** Done
 
 **Story:** As a researcher, I want to turn signals into portfolios in standard ways, so that I can test "stocks with X outperform" ideas.
 
@@ -1933,11 +1945,15 @@ Evidence: `backend/app/backtest/signals/`, `doc/reference/signals.md`, `backend/
 
 Evidence: `backend/app/backtest/portfolio.py`, `backend/app/backtest/simulation.py`, `backend/app/backtest/spec.py`, `doc/reference/portfolio.md`, `backend/tests/test_portfolio.py`, `backend/tests/test_simulation.py`, `backend/tests/test_spec.py`.
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #207](https://github.com/nfiasco/Quant-Time-Machine/pull/207)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#143](https://github.com/nfiasco/Quant-Time-Machine/issues/143) · **Parent epic:** [#14](https://github.com/nfiasco/Quant-Time-Machine/issues/14)
 
 #### S7.6 Metrics and benchmark comparison
 
-**Priority:** P0 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S7.3 · **Reqs:** FR-B6 · **Status:** In review
+**Priority:** P0 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S7.3 · **Reqs:** FR-B6 · **Status:** Done
 
 **Story:** As a researcher, I want standard performance metrics against a benchmark, so that I can judge whether a strategy beat the market.
 
@@ -1966,11 +1982,15 @@ Evidence: `backend/app/backtest/portfolio.py`, `backend/app/backtest/simulation.
 
 Evidence: `backend/app/backtest/metrics.py`, `backend/app/backtest/simulation.py`, `doc/reference/metrics.md`, `backend/tests/test_backtest_metrics.py`, `backend/tests/test_simulation.py`.
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #208](https://github.com/nfiasco/Quant-Time-Machine/pull/208)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#32](https://github.com/nfiasco/Quant-Time-Machine/issues/32) · **Parent epic:** [#14](https://github.com/nfiasco/Quant-Time-Machine/issues/14)
 
 #### S7.7 Run records, determinism, and audit log
 
-**Priority:** P0 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S7.3, S3.7 · **Reqs:** FR-B3, FR-B7, NFR-2 · **Status:** In review
+**Priority:** P0 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S7.3, S3.7 · **Reqs:** FR-B3, FR-B7, NFR-2 · **Status:** Done
 
 **Story:** As a reviewer, I want every run to record exactly what it used and produced, so that I can verify and reproduce it.
 
@@ -2011,11 +2031,15 @@ Evidence: `backend/app/backtest/metrics.py`, `backend/app/backtest/simulation.py
 
 Evidence: `backend/app/backtest/canonical.py`, `backend/app/backtest/audit.py`, `backend/app/backtest/records.py`, `backend/app/runs.py`, `backend/app/backtest/simulation.py`, `doc/reference/runs.md`, `backend/tests/test_canonical.py`, `backend/tests/test_audit.py`, `backend/tests/test_records.py`.
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #209](https://github.com/nfiasco/Quant-Time-Machine/pull/209)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#36](https://github.com/nfiasco/Quant-Time-Machine/issues/36) · **Parent epic:** [#14](https://github.com/nfiasco/Quant-Time-Machine/issues/14)
 
 #### S7.8 Run the canonical example end to end
 
-**Priority:** P0 · **Size:** S · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S7.4, S7.5, S7.6, S7.7, S6.5 · **Reqs:** FR-B1, FR-B6 · **Status:** In review
+**Priority:** P0 · **Size:** S · **Sprint:** 4 · **Milestone:** M4 · **Area:** engine · **Depends on:** S7.4, S7.5, S7.6, S7.7, S6.5 · **Reqs:** FR-B1, FR-B6 · **Status:** Done
 
 **Story:** As a team, we want the revenue-growth-plus-momentum question answered by the engine, so that we have a real result to demo and sanity-check.
 
@@ -2049,11 +2073,15 @@ Evidence: `backend/app/backtest/canonical.py`, `backend/app/backtest/audit.py`, 
 
 Evidence: `doc/research/canonical-backtest.md`, `backend/tests/test_benchmark_vs_published.py`, `backend/tests/fixtures/specs/canonical.json`, `backend/app/runs.py`.
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #210](https://github.com/nfiasco/Quant-Time-Machine/pull/210)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#144](https://github.com/nfiasco/Quant-Time-Machine/issues/144) · **Parent epic:** [#14](https://github.com/nfiasco/Quant-Time-Machine/issues/14)
 
 ### E8. Research API
 
-**Status:** In progress · **Stories complete:** 4/6 · **GitHub:** [#102](https://github.com/nfiasco/Quant-Time-Machine/issues/102)
+**Status:** Done · **Stories complete:** 6/6 · **GitHub:** [#102](https://github.com/nfiasco/Quant-Time-Machine/issues/102)
 
 - **Goal:** expose point-in-time data and backtests over HTTP for the web app, and later for the MCP server.
 - **Done when:** all endpoints are documented in OpenAPI, tested, and deployed.
@@ -2136,7 +2164,7 @@ Evidence: `doc/research/canonical-backtest.md`, `backend/tests/test_benchmark_vs
 
 #### S8.4 Backtest endpoints
 
-**Priority:** P0 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** api · **Depends on:** S7.7, S8.1 · **Reqs:** FR-A3 · **Status:** In review
+**Priority:** P0 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** api · **Depends on:** S7.7, S8.1 · **Reqs:** FR-A3 · **Status:** Done
 
 **Story:** As a frontend developer, I want to submit a spec and get results back, so that users can run backtests from the browser.
 
@@ -2190,6 +2218,10 @@ Evidence: `backend/app/api/backtests.py`, `backend/app/run_queue.py`, `backend/a
 - **The live site.** The web app's page for the run shows its results from the deployed API, with Apple's row at June 1, 2020 answering T5.
 - **The limits.** Railway's metrics peaked at 3.26 vCPU and 0.44 GB during the run, against Hobby's 8 vCPU and 8 GB, so the service's limits are now 4 vCPU and 2 GB, set with no redeploy.
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #211](https://github.com/nfiasco/Quant-Time-Machine/pull/211), [PR #220](https://github.com/nfiasco/Quant-Time-Machine/pull/220)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#25](https://github.com/nfiasco/Quant-Time-Machine/issues/25) · **Parent epic:** [#102](https://github.com/nfiasco/Quant-Time-Machine/issues/102)
 
 #### S8.5 Catalog endpoints
@@ -2215,7 +2247,7 @@ Evidence: `backend/app/api/backtests.py`, `backend/app/run_queue.py`, `backend/a
 
 #### S8.6 Typed client and response caching
 
-**Priority:** P2 · **Size:** S · **Sprint:** 5 · **Milestone:** M5 · **Area:** api · **Depends on:** S8.2 · **Reqs:** NFR-5 · **Status:** In review
+**Priority:** P2 · **Size:** S · **Sprint:** 5 · **Milestone:** M5 · **Area:** api · **Depends on:** S8.2 · **Reqs:** NFR-5 · **Status:** Done
 
 **Story:** As a developer, I want generated TypeScript types and cached as-of responses, so that the frontend stays in sync with the API and repeated queries are fast.
 
@@ -2241,11 +2273,15 @@ Evidence: `backend/app/api/backtests.py`, `backend/app/run_queue.py`, `backend/a
 
 Evidence: `backend/app/api/cache.py`, `backend/app/api/openapi.py`, `doc/reference/openapi.json`, `frontend/lib/api/schema.ts`, `frontend/lib/api/types.ts`, `backend/tests/test_api_cache.py`, `backend/tests/test_openapi.py`, `frontend/lib/api/types.test.ts`, [caching](reference/api-v1.md#caching).
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #215](https://github.com/nfiasco/Quant-Time-Machine/pull/215)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#147](https://github.com/nfiasco/Quant-Time-Machine/issues/147) · **Parent epic:** [#102](https://github.com/nfiasco/Quant-Time-Machine/issues/102)
 
 ### E9. Web interface v1
 
-**Status:** In progress · **Stories complete:** 3/8 · **GitHub:** [#15](https://github.com/nfiasco/Quant-Time-Machine/issues/15)
+**Status:** In progress · **Stories complete:** 7/8 · **GitHub:** [#15](https://github.com/nfiasco/Quant-Time-Machine/issues/15)
 
 - **Goal:** make point-in-time research visible and usable without writing code.
 - **Done when:** the Time Machine explorer, backtest builder, and results pages are deployed and working against the deployed API.
@@ -2312,7 +2348,7 @@ Next.js 16 has breaking changes from older versions. Check the docs bundled in `
 
 #### S9.3 Macro revision viewer
 
-**Priority:** P1 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** web · **Depends on:** S4.5, S9.1 · **Reqs:** FR-W2 · **Status:** Backlog
+**Priority:** P1 · **Size:** M · **Sprint:** 4 · **Milestone:** M4 · **Area:** web · **Depends on:** S4.5, S9.1 · **Reqs:** FR-W2 · **Status:** Done
 
 **Story:** As a student researcher, I want to see how a data point changed across releases, so that I appreciate why vintages matter.
 
@@ -2324,17 +2360,21 @@ Next.js 16 has breaking changes from older versions. Check the docs bundled in `
 
 **Tasks**
 
-- [ ] Use the charting library chosen in D8: Recharts through shadcn's `chart`, as the results page does (S9.6)
-- [ ] Build the chart and table component
-- [ ] Link to it from the Time Machine
+- [x] Draw the chart: hand-drawn SVG in [`revision-chart.tsx`](../frontend/features/revisions/revision-chart.tsx), not Recharts as D8 chose for every chart. Moving it to Recharts is a follow-up.
+- [x] Build the chart and table: `frontend/app/(app)/revisions/page.tsx`
+- [x] Link to it from the Time Machine: each series links to every published value of its latest period ([`revisions-link.ts`](../frontend/lib/revisions-link.ts))
 
 **Progress evidence (2026-11-08):** No implementation or completion evidence for these acceptance criteria is present in the audited commit. This remains planned work.
+
+**Completion evidence (2026-12-05):** [PR #221](https://github.com/nfiasco/Quant-Time-Machine/pull/221) adds `/revisions`: pick a series and an observation period, and a chart and a table show every published value, with the value visible at the Time Machine's moment ringed. Each series in the Time Machine links to it ("See every published value of May 2020"). On the live site, January 1990 UNRATE shows its two versions: 5.3%, visible on March 1, 1990, and 5.4% from March 8, 1996. The chart is hand-drawn SVG rather than the Recharts that D8 chose for every chart.
+
+**Verified contributors (2026-12-05):** [ariudel](https://github.com/ariudel) built the viewer: its chart, its table, and its link from the Time Machine. [nfiasco](https://github.com/nfiasco) fixed regressions before the merge ([PR #221](https://github.com/nfiasco/Quant-Time-Machine/pull/221)). [Authorship evidence](project/contribution-history.md).
 
 **GitHub:** [#149](https://github.com/nfiasco/Quant-Time-Machine/issues/149) · **Parent epic:** [#15](https://github.com/nfiasco/Quant-Time-Machine/issues/15)
 
 #### S9.4 Company filing timeline
 
-**Priority:** P2 · **Size:** M · **Sprint:** 5 · **Milestone:** M5 · **Area:** web · **Depends on:** S8.2 · **Reqs:** FR-W3 · **Status:** In review
+**Priority:** P2 · **Size:** M · **Sprint:** 5 · **Milestone:** M5 · **Area:** web · **Depends on:** S8.2 · **Reqs:** FR-W3 · **Status:** Done
 
 **Story:** As a student researcher, I want to see the gap between a quarter's end and its filing, so that I understand why period dates can't stand in for publication dates.
 
@@ -2408,11 +2448,15 @@ Evidence:
 - `frontend/app/(app)/filings/page.tsx`, `frontend/lib/filings.ts`, `frontend/lib/companies.ts`, `frontend/lib/api/filings.ts`, `frontend/lib/time.ts`, `frontend/features/time-machine/snapshot-results.tsx`
 - `backend/app/api/examples.py`, `backend/app/api/filings.py`, `backend/tests/test_api_filings.py`, `doc/reference/api-v1.md`
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #219](https://github.com/nfiasco/Quant-Time-Machine/pull/219)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#150](https://github.com/nfiasco/Quant-Time-Machine/issues/150) · **Parent epic:** [#15](https://github.com/nfiasco/Quant-Time-Machine/issues/15)
 
 #### S9.5 Backtest builder
 
-**Priority:** P0 · **Size:** L · **Sprint:** 5 · **Milestone:** M5 · **Area:** web · **Depends on:** S8.4, S8.5 · **Reqs:** FR-W4 · **Status:** In review
+**Priority:** P0 · **Size:** L · **Sprint:** 5 · **Milestone:** M5 · **Area:** web · **Depends on:** S8.4, S8.5 · **Reqs:** FR-W4 · **Status:** Done
 
 **Story:** As a researcher, I want to build a backtest with a form, so that I can test ideas without code, before the AI assistant exists.
 
@@ -2452,11 +2496,15 @@ Evidence:
 
 Evidence: `frontend/features/backtests/` (`backtest-builder.tsx`, `signal-fields.tsx`, `filter-fields.tsx`, `portfolio-fields.tsx`, `draft.ts`, `signal-kinds.ts`, `validation.ts`, `field-errors.ts`, `actions.ts`, `run-view.tsx`, `run-status.ts`, `run-refresher.tsx`, and their tests), `frontend/app/(app)/backtests/new/page.tsx`, `frontend/app/(app)/backtests/[runId]/page.tsx`, `frontend/lib/api/backtests.ts`, `frontend/lib/api/catalog.ts`, `frontend/lib/api/types.ts`.
 
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #94](https://github.com/nfiasco/Quant-Time-Machine/pull/94), [PR #217](https://github.com/nfiasco/Quant-Time-Machine/pull/217)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [jacobchacko05](https://github.com/jacobchacko05) built the first form with client-side validation ([PR #94](https://github.com/nfiasco/Quant-Time-Machine/pull/94)); [nfiasco](https://github.com/nfiasco) connected it to the catalogs and made it run backtests, with a page for each run ([PR #217](https://github.com/nfiasco/Quant-Time-Machine/pull/217)). [Authorship evidence](project/contribution-history.md).
+
 **GitHub:** [#33](https://github.com/nfiasco/Quant-Time-Machine/issues/33) · **Parent epic:** [#15](https://github.com/nfiasco/Quant-Time-Machine/issues/15)
 
 #### S9.6 Backtest results page
 
-**Priority:** P0 · **Size:** L · **Sprint:** 5 · **Milestone:** M5 · **Area:** web · **Depends on:** S8.4 · **Reqs:** FR-W5, NFR-3 · **Status:** In review
+**Priority:** P0 · **Size:** L · **Sprint:** 5 · **Milestone:** M5 · **Area:** web · **Depends on:** S8.4 · **Reqs:** FR-W5, NFR-3 · **Status:** Done
 
 **Story:** As a researcher, I want clear results with the evidence behind them, so that I can trust, or question, the outcome.
 
@@ -2496,6 +2544,10 @@ Evidence: `frontend/features/backtests/` (`backtest-builder.tsx`, `signal-fields
 - **Not done.** Nobody else has reviewed it, and it was checked only against a local API. The deployed API has no saved runs and can't take one until `/data/runs` is writable (S8.4); T5 is run on the deployed site, so its runs must be saved there with record version 3. *Nov 29:* the deployed API now takes runs, and the canonical run is saved there with its members record (S8.4). The unfiltered universe beside a run (S7.8's finding) is left to S14.4. The methodology link opens S9.7's placeholder until that page exists.
 
 Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, `assumptions-panel.tsx`, `warnings-panel.tsx`, `charts-card.tsx`, `result-charts.tsx`, `metrics-table.tsx`, `rebalance-section.tsx`, `rebalance-picker.tsx`, `members-table.tsx`, `trades-table.tsx`, `audit-panel.tsx`, and their pure modules and tests), `frontend/components/knowledge/knowledge-time-label.tsx`, `frontend/components/ui/chart.tsx`, `frontend/components/ui/table.tsx`, `frontend/lib/api/backtests.ts`, `backend/app/backtest/members.py`, `backend/app/backtest/records.py`, `backend/app/api/backtests.py`, `backend/tests/test_run_members.py`, `doc/reference/runs.md`, `doc/reference/api-v1.md`.
+
+**Completion evidence (2026-12-05):** Done at the M4 and M5 reconciliation: its acceptance criteria are met in merged work ([PR #218](https://github.com/nfiasco/Quant-Time-Machine/pull/218)), and every task is checked.
+
+**Verified contributors (2026-12-05):** [nfiasco](https://github.com/nfiasco). [Authorship evidence](project/contribution-history.md).
 
 **GitHub:** [#34](https://github.com/nfiasco/Quant-Time-Machine/issues/34) · **Parent epic:** [#15](https://github.com/nfiasco/Quant-Time-Machine/issues/15)
 
@@ -3259,7 +3311,7 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 
 #### S15.4 CISC 498 demo and final report
 
-**Priority:** P0 · **Size:** M · **Sprint:** 6 · **Milestone:** M5 · **Area:** research · **Depends on:** S9.6, S15.1 · **Reqs:** — · **Status:** Backlog
+**Priority:** P0 · **Size:** M · **Sprint:** 6 · **Milestone:** M5 · **Area:** research · **Depends on:** S9.6, S15.1 · **Reqs:** — · **Status:** In progress
 
 **Story:** As a team, we want a polished demo and report, so that the first semester's work comes across clearly.
 
@@ -3270,11 +3322,31 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 
 **Tasks**
 
-- [ ] Write the demo script and check the data it uses
-- [ ] Prepare the slides and report
-- [ ] Do a dry run and record a backup
+- [x] Write the demo script and check the data it uses: [the demo guide](showcase/cisc498-demo-guide.pdf) §3, in this story's order. Its §11 records the automated check of every value it quotes, on the live site.
+- [x] Prepare the slides and report: [the final report](showcase/cisc498-final-report.pdf), [the backup slides](showcase/cisc498-backup-slides.pdf), and [the poster](showcase/cisc498-poster.pdf), in [`doc/showcase/`](showcase/README.md)
+- [ ] Do a dry run and record a backup: the automated dry run passed, and a backup recording was made on December 3, which isn't kept in the repository. The team's rehearsal remains.
 
 **Progress evidence (2026-11-08):** No implementation or completion evidence for these acceptance criteria is present in the audited commit. This remains planned work.
+
+**Progress evidence (2026-12-03):** The showcase deliverables are built from the live deployment, and they're in [`doc/showcase/`](showcase/README.md) as PDFs. The team lead keeps the HTML sources and scripts they were printed from outside the repository.
+
+- **The demo script.** [The demo guide](showcase/cisc498-demo-guide.pdf) takes about four minutes, in five steps:
+  - June 5, 2020, 9:30 AM ET in the Time Machine: Apple's March-quarter 10-Q is known, and its June-quarter 10-Q isn't.
+  - The May 2020 UNRATE revisions: 13.3% was visible that morning, and later versions said 13.2%.
+  - The canonical backtest, from the builder's preset to the saved run `40365a9a…`: 18.5% a year against SPY's 13.9%, and 17.6% with no filters (S7.8).
+  - The drill-down at June 1, 2020: Apple not held at −8.39 points, from `0000320193-20-000052`, and all 17,732 rows read public by 9:30.
+  - The limitations.
+
+  It adds the course's 60–90 second introduction, deeper technical topics, answers to likely questions, a table of what is complete, partial, and planned, booth roles, a backup plan, and a visitor-feedback log.
+- **The data it uses, checked.** A script loads each step on the live site in a fresh browser and checks every value the demo script quotes. On December 3 every step passed. The workspace pages loaded in under a second; the landing page's first load took 6.3 s.
+- **The report and slides.** [The final report](showcase/cisc498-final-report.pdf) (15 pages) covers the problem, the architecture, progress against M0–M5, the canonical result and how far to trust it, testing, lessons, risks, and the CISC 499 plan. It answers the course's five second-semester questions. [The backup slides](showcase/cisc498-backup-slides.pdf) have one slide per step, and [the poster](showcase/cisc498-poster.pdf) is 48 × 36 in.
+- **The backup recording.** A script drove the same walkthrough on the live site and recorded it: 3 min 54 s at 1080p, captioned, and narrated by a synthetic voice. It isn't kept in the repository.
+- **The numbers.** Results come from the deployed run (data version 20261111T030742Z, engine 1.1.0) and S7.8's write-up. That day, 1,321 backend and 313 frontend tests passed. The store at that data version held 242,265 price bars, 24,907 filings, 64,250 XBRL facts, and 24,552 macro observations.
+- **Not done.** The team hasn't rehearsed or timed the script, which the dry-run criterion needs: the automated run checks the site, not the presenters. Nobody else has reviewed the materials, and the members' names on them come from git and need confirming. The submission is due December 9, and the showcase is December 10 in Clayton Hall.
+
+Evidence: `doc/showcase/` (`README.md`, `cisc498-poster.pdf`, `cisc498-final-report.pdf`, `cisc498-demo-guide.pdf`, `cisc498-backup-slides.pdf`).
+
+**Progress evidence (2026-12-05):** The team chose Option 1, the poster, for the course submission, so the demonstration isn't submitted. The submission ZIP holds only what the course asks for: the poster, and a one-page PDF with the team's members and GitHub accounts, the repository, the [contributors graph](https://github.com/nfiasco/Quant-Time-Machine/graphs/contributors), and a link to [the final report](showcase/cisc498-final-report.pdf). The [contribution history](project/contribution-history.md) is brought up to date through PR #221 for it. The demo guide and backup slides stay in `doc/showcase/` for the showcase itself. The acceptance criteria are unchanged: whether the poster stands in for the demo is the team's decision at M5's reconciliation.
 
 **GitHub:** [#42](https://github.com/nfiasco/Quant-Time-Machine/issues/42) · **Parent epic:** [#107](https://github.com/nfiasco/Quant-Time-Machine/issues/107)
 
@@ -3407,7 +3479,7 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 
 ### E16. Accounts and user data
 
-**Status:** In progress · **Stories complete:** 0/6 · **GitHub:** [#108](https://github.com/nfiasco/Quant-Time-Machine/issues/108)
+**Status:** In progress · **Stories complete:** 1/6 · **GitHub:** [#108](https://github.com/nfiasco/Quant-Time-Machine/issues/108)
 
 - **Goal:** people can sign in, and everything they save (experiment specs, runs, settings) stays with their account, private by default.
 - **Done when:**
@@ -3497,7 +3569,7 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 
 #### S16.4 The backend knows who is calling
 
-**Priority:** P1 · **Size:** S · **Sprint:** 4 · **Milestone:** M4 · **Area:** api · **Depends on:** S16.1, S8.1 · **Reqs:** FR-U1, NFR-8 · **Status:** In progress
+**Priority:** P1 · **Size:** S · **Sprint:** 4 · **Milestone:** M4 · **Area:** api · **Depends on:** S16.1, S8.1 · **Reqs:** FR-U1, NFR-8 · **Status:** Done
 
 **Story:** As a developer, I want each API request tied to a verified user, so that results are saved to the right account and use can be limited per person.
 
@@ -3514,6 +3586,10 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 - [x] Write tests with test tokens
 
 **Branch implementation (2026-11-19, pending review):** `CurrentUser` verifies Supabase JWT signatures/claims using bounded public JWKS caching. `/v1/me` requires a valid user token and bypasses the shared market-data cache; public research and public backtest endpoints remain accessible. The Experiments server page forwards its session token and checks the API subject. Tests use locally signed ES256/RS256 tokens and a synthetic JWKS provider, with coverage for missing/invalid/expired credentials, project boundaries, rotation, cache isolation, and explicit legacy Auth verification. Saved private experiments and owner/RLS policies remain S16.2/S16.5.
+
+**Completion evidence (2026-12-05):** Merged in [PR #216](https://github.com/nfiasco/Quant-Time-Machine/pull/216). `CurrentUser` verifies Supabase access tokens against the project's public keys and answers 401 for a missing, invalid, or expired token. `/v1/me` requires one, while the point-in-time and backtest endpoints stay public. `backend/tests/test_auth.py` uses locally signed ES256 and RS256 tokens and a synthetic key server, so CI needs no Supabase project.
+
+**Verified contributors (2026-12-05):** [iguy1](https://github.com/iguy1). [Authorship evidence](project/contribution-history.md).
 
 **GitHub:** [#188](https://github.com/nfiasco/Quant-Time-Machine/issues/188) · **Parent epic:** [#108](https://github.com/nfiasco/Quant-Time-Machine/issues/108)
 
