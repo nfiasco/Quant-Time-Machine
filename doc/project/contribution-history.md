@@ -69,7 +69,7 @@ How many lines of `main` at [#221](https://github.com/nfiasco/Quant-Time-Machine
 
 ## Completed stories
 
-All 57 completed stories, with who built them and the pull requests that delivered them.
+All 58 completed stories, with who built them and the pull requests that delivered them.
 
 | Story | Contributors | Pull requests | Notes |
 | --- | --- | --- | --- |
@@ -129,6 +129,7 @@ All 57 completed stories, with who built them and the pull requests that deliver
 | [S9.6](https://github.com/nfiasco/Quant-Time-Machine/issues/34) Backtest results page | [nfiasco](https://github.com/nfiasco) | [#218](https://github.com/nfiasco/Quant-Time-Machine/pull/218) |  |
 | [S9.8](https://github.com/nfiasco/Quant-Time-Machine/issues/203) Public landing page | [iguy1](https://github.com/iguy1), [nfiasco](https://github.com/nfiasco) | [#88](https://github.com/nfiasco/Quant-Time-Machine/pull/88), [#92](https://github.com/nfiasco/Quant-Time-Machine/pull/92) | iguy1 built the first homepage ([#88](https://github.com/nfiasco/Quant-Time-Machine/pull/88)); nfiasco built the scroll story and its static version ([#92](https://github.com/nfiasco/Quant-Time-Machine/pull/92)). |
 | [S15.1](https://github.com/nfiasco/Quant-Time-Machine/issues/40) Deploy the backend with data | [nfiasco](https://github.com/nfiasco) | [#96](https://github.com/nfiasco/Quant-Time-Machine/pull/96) |  |
+| [S15.4](https://github.com/nfiasco/Quant-Time-Machine/issues/42) CISC 498 demo and final report | [nfiasco](https://github.com/nfiasco) | [#222](https://github.com/nfiasco/Quant-Time-Machine/pull/222) | Option 1 poster, final report, and backup demo materials. |
 | [S16.4](https://github.com/nfiasco/Quant-Time-Machine/issues/188) The backend knows who is calling | [iguy1](https://github.com/iguy1) | [#216](https://github.com/nfiasco/Quant-Time-Machine/pull/216) |  |
 
 ## Stories in progress
@@ -141,7 +142,7 @@ All 57 completed stories, with who built them and the pull requests that deliver
 ## All pull requests
 
 <details>
-<summary>84 pull requests: 79 merged, 5 closed without merging</summary>
+<summary>85 pull requests through #222 · 80 merged · 5 closed without merging</summary>
 
 | PR | Work | Assignees | Milestone | Outcome |
 | --- | --- | --- | --- | --- |
@@ -229,6 +230,7 @@ All 57 completed stories, with who built them and the pull requests that deliver
 | [#219](https://github.com/nfiasco/Quant-Time-Machine/pull/219) | Show each filing's period end against its acceptance time (S9.4) | [nfiasco](https://github.com/nfiasco) | M5 | Merged |
 | [#220](https://github.com/nfiasco/Quant-Time-Machine/pull/220) | Record runs and resource limits on the deployed API (S8.4) | [nfiasco](https://github.com/nfiasco) | M4 | Merged |
 | [#221](https://github.com/nfiasco/Quant-Time-Machine/pull/221) | Add a macro revision viewer with Time Machine links (S9.3) | [ariudel](https://github.com/ariudel) | M4 | Merged, with nfiasco's fixes |
+| [#222](https://github.com/nfiasco/Quant-Time-Machine/pull/222) | Record the CISC 498 showcase deliverables and reconcile the merged M4 and M5 stories (S15.4) | [nfiasco](https://github.com/nfiasco) | M5 | Merged |
 
 </details>
 
@@ -239,4 +241,4 @@ All 57 completed stories, with who built them and the pull requests that deliver
 - A pull request's assignees are the people who wrote its work, not whoever merged it. Research stories credit both the research and the implementation.
 - Four pull requests carry an approving review: [#88](https://github.com/nfiasco/Quant-Time-Machine/pull/88), [#94](https://github.com/nfiasco/Quant-Time-Machine/pull/94), [#216](https://github.com/nfiasco/Quant-Time-Machine/pull/216), [#221](https://github.com/nfiasco/Quant-Time-Machine/pull/221). `main` requires one approval, which repository admins may bypass when merging (S1.4).
 - Jacob's commit in [#94](https://github.com/nfiasco/Quant-Time-Machine/pull/94) is linked to the account `jchac05`. Confirm with him that both accounts are his.
-- The record covers `main` through [#221](https://github.com/nfiasco/Quant-Time-Machine/pull/221).
+- The story and pull request tables cover `main` through [#222](https://github.com/nfiasco/Quant-Time-Machine/pull/222). The line counts are from the snapshot through [#221](https://github.com/nfiasco/Quant-Time-Machine/pull/221).

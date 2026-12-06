@@ -2,9 +2,11 @@
 
 The team's deliverables for the CISC 498 Final Capstone Showcase on December 10, 2026, in Clayton Hall, and for roadmap story [S15.4](../roadmap.md#s154-cisc-498-demo-and-final-report). The team chose the course's Option 1 and presents the poster.
 
+[PR #222](https://github.com/nfiasco/Quant-Time-Machine/pull/222) added these materials to `main` and closed [S15.4 on GitHub](https://github.com/nfiasco/Quant-Time-Machine/issues/42).
+
 | File | Use | What it is |
 | --- | --- | --- |
-| [`cisc498-poster.pdf`](cisc498-poster.pdf) | Submitted | The poster, 48 × 36 in landscape: the problem, how the time machine works, what the team built, the canonical result, challenges, and the CISC 499 plan |
+| [`cisc498-poster.pdf`](cisc498-poster.pdf) | Canvas submission | The poster, 48 × 36 in landscape: the problem, how the time machine works, what the team built, the canonical result, challenges, and the CISC 499 plan |
 | [`cisc498-final-report.pdf`](cisc498-final-report.pdf) | Linked from the submission | The CISC 498 final report (15 pages), ending with the CISC 499 plan and the second-semester readiness questions |
 | [`cisc498-demo-guide.pdf`](cisc498-demo-guide.pdf) | Backup for the showcase | The demo script and presentation guide: the 60–90 second introduction, a 4-minute walkthrough of the live site with verified values, answers to likely questions, a backup plan, and booth roles |
 | [`cisc498-backup-slides.pdf`](cisc498-backup-slides.pdf) | Backup for the showcase | One slide per demo step, with screenshots of the live site, for when the network fails |
