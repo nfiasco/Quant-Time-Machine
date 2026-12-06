@@ -4,6 +4,31 @@
 
 This page records the team's planning decisions: scope changes, owners for selected open work, and carry-over. The issues and the project hold the live state; this record says what was decided and when. Add a dated section at each sprint planning, and keep the old ones.
 
+## December 5, 2026 (Sprint 6)
+
+Recorded by the team lead before Sprint 6, which runs December 7 to the end of term.
+
+### Decisions
+
+- **The showcase submission is the poster.** For the CISC 498 Final Capstone Showcase on December 10 in Clayton Hall, the team chose the course's Option 1, the poster, over the demonstration. The Canvas submission, due December 9, holds only what the course asks for: the poster, and a page with each member's GitHub accounts, the repository, the [contributors graph](https://github.com/nfiasco/Quant-Time-Machine/graphs/contributors), and a link to the final report.
+- **The other S15.4 materials stay in the repository.** The final report, the demo guide, and the backup slides are in [`doc/showcase/`](../showcase/README.md), beside the poster. The backup recording isn't kept, and the HTML sources stay with the team lead. S15.4's acceptance criteria are unchanged: whether the poster stands in for its demo is decided at M5's reconciliation.
+- **The merged M4 and M5 stories are Done.** S6.7, S7.3–S7.8, S8.4, S8.6, S9.3–S9.6, and S16.4 are fully implemented, and the roadmap counts them as Done. Sign-up and sign-in (S16.1, S16.3) are built, and wait for verification against the hosted Supabase project.
+- **The contribution history is current.** The [contribution history](contribution-history.md) lists every completed story with its contributors and every pull request, and says which account GitHub credits each member's commits to, for the instructor.
+
+### Open Fall work
+
+Owners are the ones on the project on December 5, and Sprint 6 planning confirms the carry-over.
+
+| Story | Milestone | Owner | Status | Notes |
+| --- | --- | --- | --- | --- |
+| [S9.7](https://github.com/nfiasco/Quant-Time-Machine/issues/151) Methodology page | M5 | ariudel | Backlog | Not started |
+| [S15.2](https://github.com/nfiasco/Quant-Time-Machine/issues/179) Performance baseline | M5 | nfiasco | Backlog | Not started. The canonical run takes 196 s on a laptop and 368 s on the server, against NFR-5's 60 s |
+| [S15.3](https://github.com/nfiasco/Quant-Time-Machine/issues/180) Usability test, round 1 | M5 | Unassigned | Backlog | Not started. The protocol is ready, and every feature it tests is deployed |
+| [S15.4](https://github.com/nfiasco/Quant-Time-Machine/issues/42) CISC 498 demo and final report | M5 | Unassigned | In progress | The showcase deliverables are built, and the team submits the poster. The team's rehearsal remains |
+| [S16.1](https://github.com/nfiasco/Quant-Time-Machine/issues/186) Spike: set up Supabase, migrations, and sign-in | M2 | iguy1 | In progress | Built in [#216](https://github.com/nfiasco/Quant-Time-Machine/pull/216). Verifying against the hosted project, and applying its migration there, remain |
+| [S16.3](https://github.com/nfiasco/Quant-Time-Machine/issues/187) Sign-up, sign-in, and sign-out | M4 | iguy1 | In progress | Built in [#216](https://github.com/nfiasco/Quant-Time-Machine/pull/216), on ariudel's pages from [#51](https://github.com/nfiasco/Quant-Time-Machine/pull/51). Verifying against the hosted project remains |
+| S16.2, S16.5, S16.6 (account data, saved experiments, privacy) | M3, M5 | iguy1 | Backlog | Wait for the team's decision on accounts |
+
 ## November 16, 2026 (Sprint 4)
 
 Recorded by the team lead. It completes S1.2's last task: owners, carry-over, and iterations for the open Fall work.
