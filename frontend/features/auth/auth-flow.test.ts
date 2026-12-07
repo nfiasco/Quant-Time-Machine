@@ -76,7 +76,14 @@ beforeEach(() => {
   jar.clear();
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://fixture.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_fixture");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+  vi.stubEnv("SUPABASE_URL", "");
+  vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "");
+  vi.stubEnv("SUPABASE_ANON_KEY", "");
   vi.stubEnv("SITE_URL", "http://localhost:3000");
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+  vi.stubEnv("VERCEL_ENV", "");
+  vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -101,6 +108,27 @@ afterEach(() => {
 });
 
 describe("auth smoke flow with the real Supabase SSR client and a synthetic Auth API", () => {
+  it("signs in and requests confirmation using Vercel integration settings", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "");
+    vi.stubEnv("SUPABASE_URL", "https://fixture.supabase.co");
+    vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_fixture");
+    vi.stubEnv("SITE_URL", "");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "app.vercel.app");
+
+    const state = await signUp(initialAuthFormState, form());
+    expect(state.status).toBe("success");
+    const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes("/signup"));
+    expect(new URL(String(call?.[0])).searchParams.get("redirect_to")).toBe(
+      "https://app.vercel.app/auth/callback?next=%2Fexperiments%3Fview%3Drecent",
+    );
+    await expect(signIn(initialAuthFormState, form())).rejects.toThrow(
+      "REDIRECT:/experiments?view=recent",
+    );
+    expect((await updateSession(request("/experiments"))).headers.get("location")).toBeNull();
+  });
+
   it("forwards a session to FastAPI only as an uncached bearer request, then stops after logout", async () => {
     await expect(signIn(initialAuthFormState, form())).rejects.toThrow("REDIRECT:");
     const identity = await getApiIdentity(user.id);
