@@ -105,14 +105,14 @@ Open `http://localhost:3001/sign-in`. Supabase's hosted redirect allow-list must
 
 For each environment (including individual Vercel previews):
 
-- Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the same project. The legacy public anon key also works. Secret/service-role keys are rejected by the app.
-- Set server-only `SITE_URL` to the exact frontend origin. Add `${SITE_URL}/auth/callback` to Supabase Auth's redirect allow-list, and set its Site URL. Avoid broad production wildcards.
+- Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the same project. The app also accepts `SUPABASE_URL`, and public keys named `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_PUBLISHABLE_KEY`, or `SUPABASE_ANON_KEY` from existing integrations. Secret/service-role keys are rejected by the app.
+- Set server-only `SITE_URL` to the exact frontend origin (`NEXT_PUBLIC_SITE_URL` is also accepted). In Vercel Production only, an unset site URL defaults to `https://${VERCEL_PROJECT_PRODUCTION_URL}`; previews still need an explicit origin. Add the selected origin's `/auth/callback` to Supabase Auth's redirect allow-list, and set its Site URL. Avoid broad production wildcards.
 - Enable email/password sign-up, **Confirm email**, and minimum password length 8 in the hosted dashboard. SQL migrations do not change these settings.
 - Standard Supabase `{{ .ConfirmationURL }}` email templates work with the PKCE `/auth/callback?code=...` handler. Open links in the same browser used to request them. Invalid/expired links offer a new request rather than showing raw provider errors.
 - Optional cross-browser token-hash templates are supported at `/auth/confirm`: confirmation uses `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup`; recovery uses `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`. The handler accepts only those two token types and sends recovery sessions to `/reset-password`.
 - Configure a real SMTP provider for hosted teammate/demo mail. Supabase's built-in mail service restricts recipients and delivery rates; validate sender delivery before the demo. Do not add SMTP credentials to source control.
 
-Blank/invalid environment settings produce an explicit unavailable state and disabled forms. Production confirmation/recovery requests also require `SITE_URL`. The examples contain placeholders only. Keep actual settings in ignored `.env` files or hosting secrets; restarting/rebuilding is required after changing public frontend variables.
+Missing/invalid environment settings produce an explicit unavailable state and disabled forms. Confirmation/recovery requests also require a trusted site origin as described above. The examples contain placeholders only. Keep actual settings in ignored `.env` files or hosting secrets; restarting/rebuilding is required after changing public frontend variables. On Vercel, set the frontend project's Production/Preview environment variables and redeploy; local files, backend settings, and GitHub Actions secrets do not configure that deployment.
 
 ## Validation and demo-day checklist
 
