@@ -1,6 +1,8 @@
 import { CheckIcon, CircleDashedIcon, HistoryIcon, TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
 
+import { PageGuide } from "@/components/feedback/page-guide";
+import { Term } from "@/components/knowledge/term";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +43,13 @@ export const metadata = routeMetadata(routes.revisions);
 type Status = ChartPoint["status"];
 
 const SERIES_PATTERN = /^[A-Z0-9_]{1,32}$/;
+
+/** The page's example: January 1990 unemployment, first 5.3%, later revised to 5.4%. */
+const EXAMPLE_HREF = revisionsHref({
+  series: "UNRATE",
+  period: "1990-01-01",
+  asOf: parseAsOf("1995-06-01T09:30") ?? undefined,
+});
 
 function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
@@ -95,6 +104,21 @@ export default async function RevisionsPage(props: PageProps<"/revisions">) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={routes.revisions.title} description={routes.revisions.description} />
+      <PageGuide
+        whatItDoes={
+          <>
+            Economic numbers are often corrected after their first release. See every published
+            version (<Term k="vintage">vintage</Term>) of one number, and which one was visible at a
+            moment.
+          </>
+        }
+        steps={[
+          "Enter a series ID, such as UNRATE (the unemployment rate).",
+          "Choose the month the number describes.",
+          "Optional: add a Time Machine moment to see which version was visible then.",
+        ]}
+        example={{ label: "unemployment for January 1990, as of June 1, 1995", href: EXAMPLE_HREF }}
+      />
 
       <Card>
         <CardContent>
@@ -111,8 +135,12 @@ export default async function RevisionsPage(props: PageProps<"/revisions">) {
                 defaultValue={series}
                 placeholder="UNRATE"
                 autoComplete="off"
+                aria-describedby="series-hint"
                 required
               />
+              <p id="series-hint" className="text-xs text-muted-foreground">
+                FRED series ID, such as UNRATE (unemployment) or PAYEMS (jobs).
+              </p>
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="period">Observation period</Label>
@@ -148,14 +176,7 @@ export default async function RevisionsPage(props: PageProps<"/revisions">) {
             <CardDescription>
               See every value published for one observation, from its first release to its latest
               revision. Try{" "}
-              <Link
-                className="underline underline-offset-4"
-                href={revisionsHref({
-                  series: "UNRATE",
-                  period: "1990-01-01",
-                  asOf: parseAsOf("1995-06-01T09:30") ?? undefined,
-                })}
-              >
+              <Link className="underline underline-offset-4" href={EXAMPLE_HREF}>
                 unemployment for January 1990, as of June 1, 1995
               </Link>
               .

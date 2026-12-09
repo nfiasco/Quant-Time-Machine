@@ -23,7 +23,7 @@ export function RecentRunsCard({ className }: { className?: string }) {
     <Card className={className}>
       <CardHeader>
         <CardTitle>Recent runs</CardTitle>
-        <CardDescription>Your latest backtests, newest first.</CardDescription>
+        <CardDescription>A list of your runs is planned for a later release.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1">
         <Empty className="border border-dashed">
@@ -33,8 +33,8 @@ export function RecentRunsCard({ className }: { className?: string }) {
             </EmptyMedia>
             <EmptyTitle>No runs yet</EmptyTitle>
             <EmptyDescription>
-              Runs you start from the builder will show up here. Once accounts launch, sign in to
-              keep them between visits.
+              Runs aren&apos;t saved to your account yet. Bookmark a run&apos;s page to come back to
+              it.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -45,7 +45,7 @@ export function RecentRunsCard({ className }: { className?: string }) {
                 </Link>
               </Button>
               <Button asChild size="sm" variant="outline">
-                <Link href={routes.signIn.href}>Sign in</Link>
+                <Link href={routes.methodology.href}>How it works</Link>
               </Button>
             </div>
           </EmptyContent>

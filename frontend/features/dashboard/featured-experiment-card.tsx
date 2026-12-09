@@ -32,12 +32,14 @@ export function FeaturedExperimentCard({ className }: { className?: string }) {
         <blockquote className="border-l-2 border-primary/40 pl-3 text-pretty text-muted-foreground italic">
           {question}
         </blockquote>
+        <p className="text-sm text-pretty">
+          In short: each month, hold the large companies whose sales growth is speeding up and whose
+          price rose over the past year. Then compare the result with the S&amp;P 500 (SPY).
+        </p>
         <SpecSummary spec={spec} />
       </CardContent>
       <CardFooter className="flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <span className="text-xs text-muted-foreground">
-          The CISC 498 demo runs this backtest from the browser.
-        </span>
+        <span className="text-xs text-muted-foreground">Runs in your browser. No code needed.</span>
         <Button asChild size="sm">
           <Link href={`/backtests/new?preset=${canonicalPreset.id}`}>
             Open in builder

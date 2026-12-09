@@ -1,30 +1,29 @@
-import { BookOpenIcon } from "lucide-react";
-
-import { PlannedPage } from "@/components/feedback/planned-page";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { PageHeader } from "@/components/layout/page-header";
 import { routeMetadata, routes } from "@/config/navigation";
-import { siteConfig } from "@/config/site";
+import {
+  CoreRuleSection,
+  GlossarySection,
+  LimitationsSection,
+  MethodologyContents,
+  MethodologySources,
+  ReproducibleSection,
+  TimingRulesSection,
+} from "@/features/methodology/methodology-sections";
 
 export const metadata = routeMetadata(routes.methodology);
 
+/** The methodology page (S9.7): the timing rules, reproducibility, limits, and glossary. */
 export default function MethodologyPage() {
   return (
-    <PlannedPage route={routes.methodology}>
-      <Alert variant="info">
-        <BookOpenIcon />
-        <AlertTitle>The rules are already written down</AlertTitle>
-        <AlertDescription>
-          <p>
-            Until this page ships, the{" "}
-            <a href={siteConfig.timeModelUrl} target="_blank" rel="noreferrer">
-              time model
-            </a>{" "}
-            explains how &ldquo;known at time T&rdquo; works for every kind of data, with worked
-            examples. The core rule: a decision at time T may use only facts whose{" "}
-            <code className="font-mono text-xs">available_at</code> is at or before T.
-          </p>
-        </AlertDescription>
-      </Alert>
-    </PlannedPage>
+    <div className="flex flex-col gap-6">
+      <PageHeader title={routes.methodology.title} description={routes.methodology.description} />
+      <MethodologyContents />
+      <CoreRuleSection />
+      <TimingRulesSection />
+      <ReproducibleSection />
+      <LimitationsSection />
+      <GlossarySection />
+      <MethodologySources />
+    </div>
   );
 }

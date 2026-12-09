@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 
+import { PageGuide } from "@/components/feedback/page-guide";
 import { PageHeader } from "@/components/layout/page-header";
 import { routeMetadata, routes } from "@/config/navigation";
 import { FilingsEmpty } from "@/features/filings/filings-empty";
@@ -26,9 +27,16 @@ import { settle, type ApiFailure, type Settled } from "@/lib/api/errors";
 import { FILINGS_LIMIT, filingsPath, getFilings, type FilingsParams } from "@/lib/api/filings";
 import type { FormFamily, GetResponse } from "@/lib/api/types";
 import { toCompanyOptions } from "@/lib/companies";
+import { filingsHref } from "@/lib/filings";
 import { epochDay, formatEtDateTime, toAsOfParam } from "@/lib/time";
 
 export const metadata = routeMetadata(routes.filings);
+
+/** The page's example: Apple's filings as of the §2.3 moment, June 5, 2020, 09:30 ET. */
+const EXAMPLE_HREF = filingsHref({
+  ticker: "AAPL",
+  moment: { year: 2020, month: 6, day: 5, hour: 9, minute: 30 },
+});
 
 /**
  * The company filing timeline (S9.4). The URL holds the view (`ticker`, `as_of`, `until`);
@@ -110,6 +118,15 @@ export default async function FilingsPage(props: PageProps<"/filings">) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={routes.filings.title} description={routes.filings.description} />
+      <PageGuide
+        whatItDoes="A quarter ends weeks before its report becomes public. See each 10-K (annual report) and 10-Q (quarterly report), and how long it took to become public."
+        steps={[
+          "Choose a company.",
+          "Optional: choose a Known at date. Without one, the page shows what is known now.",
+          "Read the timeline: a hollow square is the period end, a filled mark is when EDGAR accepted the filing.",
+        ]}
+        example={{ label: "Apple, as of June 5, 2020", href: EXAMPLE_HREF }}
+      />
 
       {/* While the form or the window's links load the next view, they carry data-pending,
           which dims the results. */}

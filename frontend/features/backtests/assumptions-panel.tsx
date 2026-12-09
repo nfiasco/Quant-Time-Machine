@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpenIcon } from "lucide-react";
 
+import { Term } from "@/components/knowledge/term";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { routes } from "@/config/navigation";
 import { fixedAssumptions, specAssumptions } from "@/features/backtests/assumptions";
@@ -18,8 +19,9 @@ export function AssumptionsPanel({ run }: { run: BacktestRun }) {
       term: "Data",
       detail: (
         <>
-          Data version <code className="font-mono text-xs">{run.data_version}</code>, read as of
-          each decision; engine <code className="font-mono text-xs">{run.engine_version}</code>
+          <Term k="dataVersion">Data version</Term>{" "}
+          <code className="font-mono text-xs">{run.data_version}</code>, read as of each decision;
+          engine <code className="font-mono text-xs">{run.engine_version}</code>
         </>
       ),
     },

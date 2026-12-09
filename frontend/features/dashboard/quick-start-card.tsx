@@ -27,7 +27,7 @@ export function QuickStartCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Open the time machine</CardTitle>
+        <CardTitle className="text-lg">Open the Time Machine</CardTitle>
         <CardDescription className="text-pretty">
           Pick a knowledge time. Everything you look at or test from there uses only what was public
           by then.

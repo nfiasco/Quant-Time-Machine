@@ -9,7 +9,7 @@ const steps: { title: string; body: React.ReactNode; route: AppRoute; cta: strin
     title: "Pick a moment",
     body: "Choose a knowledge time. Every query is bound to it, so nothing published later can leak in.",
     route: routes.timeMachine,
-    cta: "Open the time machine",
+    cta: "Open the Time Machine",
   },
   {
     title: "Test an idea",
@@ -19,8 +19,8 @@ const steps: { title: string; body: React.ReactNode; route: AppRoute; cta: strin
         <code className="font-mono text-xs">available_at</code> is at or before that decision.
       </>
     ),
-    route: routes.backtests,
-    cta: "Go to backtests",
+    route: routes.backtestBuilder,
+    cta: "Open the builder",
   },
   {
     title: "Check the evidence",

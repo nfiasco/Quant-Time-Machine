@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { ErrorState } from "@/components/feedback/error-state";
+import { PageGuide } from "@/components/feedback/page-guide";
 import { RetryButton } from "@/components/feedback/retry-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -103,7 +104,17 @@ export function RunView({
       <RunStatusCard run={run} state={state} />
 
       {run.status === "succeeded" && run.result && results ? (
-        <RunResults run={run} result={run.result} data={results} />
+        <>
+          <PageGuide
+            whatItDoes="Read this page top to bottom: what the run assumed, the growth chart, and the metrics."
+            steps={[
+              "Check the assumptions: decision time, fill, costs, and data version.",
+              "Compare the growth chart and the metrics with the benchmark.",
+              "Pick a rebalance, such as June 1, 2020. See each stock's inputs and the filing they came from.",
+            ]}
+          />
+          <RunResults run={run} result={run.result} data={results} />
+        </>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">

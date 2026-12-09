@@ -19,13 +19,8 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { navSections, routes } from "@/config/navigation";
+import { isNavItemActive, navSections, routes } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
-
-/** A nav item is active on its own page and on pages below it (/backtests/new → Backtests). */
-function isActivePath(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -62,7 +57,7 @@ export function AppSidebar() {
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
                         asChild
-                        isActive={isActivePath(pathname, item.href)}
+                        isActive={isNavItemActive(pathname, item.href)}
                         tooltip={item.title}
                         className="data-active:[&>svg]:text-brand-ink"
                       >

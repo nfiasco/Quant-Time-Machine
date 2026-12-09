@@ -89,7 +89,7 @@ export const routes = {
     href: "/backtests",
     icon: ChartLineIcon,
     description:
-      "Run strategies on point-in-time data and inspect the evidence behind every result.",
+      "A list of your backtest runs is planned. For now, open the builder or a run's permanent link.",
     status: "planned",
     // Each run's page is live (S9.5, S9.6); listing them waits for the run registry.
     story: { id: "S13.3", title: "Experiment history", milestone: "M8" },
@@ -154,7 +154,7 @@ export const routes = {
     title: "Experiments",
     href: "/experiments",
     icon: FolderOpenIcon,
-    description: "Your saved experiments and runs, private to your account.",
+    description: "Saved experiments are planned. For now, bookmark each run's permanent link.",
     status: "planned",
     story: {
       id: "S16.5",
@@ -164,7 +164,7 @@ export const routes = {
     highlights: [
       "Save a spec from the backtest builder and run it again later.",
       "Each saved run keeps its spec, data version, and metric summary, so it can be reproduced.",
-      "Signed-out users can still run the canonical example; saving asks you to sign in.",
+      "Anyone can still run the canonical example without an account.",
     ],
     requiresAccount: true,
   },
@@ -173,7 +173,7 @@ export const routes = {
     href: "/methodology",
     icon: BookOpenIcon,
     description: "The timing rules behind every number, and what the results do and don't prove.",
-    status: "planned",
+    status: "live",
     story: { id: "S9.7", title: "Methodology page", milestone: "M5" },
     highlights: [
       "The timing rule for each source: daily prices, SEC filings, XBRL facts, and macro vintages.",
@@ -185,16 +185,16 @@ export const routes = {
     title: "Privacy",
     href: "/privacy",
     icon: ShieldCheckIcon,
-    description: "What the app stores about you, and how to delete it.",
-    status: "planned",
+    description: "What the app stores about you, why, and how to ask us to delete it.",
+    status: "live",
     story: {
       id: "S16.6",
       title: "Privacy page and account deletion",
       milestone: "M5",
     },
     highlights: [
-      "What the app stores (email address, saved experiments, runs), why, and where (Supabase).",
-      "How to delete your account and all of your data.",
+      "What the app stores (your email address and a hashed password), why, and where (Supabase).",
+      "How to ask the team to delete your account.",
     ],
   },
   assistant: {
@@ -278,15 +278,27 @@ export const navSections: readonly NavSection[] = [
     items: [
       routes.dashboard,
       routes.timeMachine,
-      routes.backtests,
+      routes.backtestBuilder,
       routes.revisions,
       routes.filings,
     ],
   },
   { label: "Workspace", items: [routes.experiments] },
-  { label: "Learn", items: [routes.methodology] },
-  { label: "Spring 2027", items: [routes.assistant, routes.compare] },
+  { label: "Learn", items: [routes.methodology, routes.privacy] },
+  // The AI assistant and Compare (Spring 2027) keep their routes and placeholder pages, so
+  // old links work, but they're out of the sidebar until they're built.
 ];
+
+/**
+ * Whether a sidebar item is active: on its own page and on pages below it. "New backtest"
+ * also stands for every page under /backtests (a run's results), since "Backtests" isn't
+ * in the sidebar until runs can be listed.
+ */
+export function isNavItemActive(pathname: string, href: string): boolean {
+  const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+  if (href === routes.backtestBuilder.href) return under(routes.backtests.href);
+  return under(href);
+}
 
 /** Title and description for a page's `metadata` export. */
 export function routeMetadata(route: AppRoute): Metadata {

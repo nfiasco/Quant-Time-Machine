@@ -47,7 +47,7 @@ export function PlannedPage({ route, actions, children }: PlannedPageProps) {
             {story ? (
               <Badge variant="future">
                 <CircleDashedIcon data-icon="inline-start" />
-                Planned · {story.milestone}
+                Coming later · {story.milestone}
               </Badge>
             ) : null}
             {route.requiresAccount ? (
@@ -66,8 +66,7 @@ export function PlannedPage({ route, actions, children }: PlannedPageProps) {
         <CardHeader>
           <CardTitle>What this page will do</CardTitle>
           <CardDescription>
-            This page isn&apos;t built yet. Here&apos;s what the finished version is planned to
-            include.
+            This page is planned for a later release. Here&apos;s what it will do.
           </CardDescription>
         </CardHeader>
         {highlights.length > 0 ? (
