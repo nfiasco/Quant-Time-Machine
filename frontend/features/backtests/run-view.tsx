@@ -199,21 +199,23 @@ function RunHeadline({ run }: { run: BacktestRun }) {
   const { metrics, warnings } = run.result;
   const start = parseIsoDate(metrics.start.session);
   const end = parseIsoDate(metrics.end.session);
-  const growth = growthSentence(metrics, run.spec.benchmark);
+  const growth = growthSentence(metrics);
 
   return (
     <div className="flex flex-col gap-4">
       {growth ? (
         <p className="rounded-lg border bg-muted/40 p-4 text-base text-pretty">
-          If you had invested{" "}
-          <strong className="font-semibold">${EXAMPLE_INVESTMENT.toLocaleString("en-US")}</strong>
-          {start ? ` at the close on ${formatEtDate(start)}` : ""}, it would be worth{" "}
-          <strong className="font-semibold tabular-nums">{growth.strategy}</strong>
-          {end ? ` on ${formatEtDate(end)}` : " at the end"}, after costs.
+          Trading this strategy
+          {start && end ? ` from ${formatEtDate(start)} to ${formatEtDate(end)}` : ""}, with{" "}
+          {metrics.periods} monthly {metrics.periods === 1 ? "rebalance" : "rebalances"}, would have
+          grown a{" "}
+          <strong className="font-semibold">${EXAMPLE_INVESTMENT.toLocaleString("en-US")}</strong>{" "}
+          account to <strong className="font-semibold tabular-nums">{growth.strategy}</strong>,
+          after trading costs.
           {growth.benchmark ? (
             <>
               {" "}
-              The same amount would be worth{" "}
+              Buying and holding {run.spec.benchmark} over the same dates would have grown it to{" "}
               <strong className="font-semibold tabular-nums">{growth.benchmark}</strong>.
             </>
           ) : null}

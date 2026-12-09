@@ -134,12 +134,11 @@ const WHOLE_DOLLARS = new Intl.NumberFormat("en-US", {
 });
 
 /**
- * The headline result in everyday words: what $10,000 at the first fill would be worth at
- * the end, after costs, and the same for the benchmark. Null when the total return is unknown.
+ * The headline result in everyday words: what a $10,000 account trading the strategy would
+ * be worth at the end, after costs, and what buying and holding the benchmark would be worth. Null when the total return is unknown.
  */
 export function growthSentence(
   metrics: Pick<BacktestMetrics, "total_return" | "benchmark_total_return">,
-  benchmark: string,
 ): { strategy: string; benchmark: string | null } | null {
   if (!Number.isFinite(metrics.total_return)) return null;
   const worth = (total: number) => WHOLE_DOLLARS.format(EXAMPLE_INVESTMENT * (1 + total));
@@ -148,6 +147,6 @@ export function growthSentence(
     benchmark:
       metrics.benchmark_total_return === null || !Number.isFinite(metrics.benchmark_total_return)
         ? null
-        : `${worth(metrics.benchmark_total_return)} in ${benchmark}`,
+        : worth(metrics.benchmark_total_return),
   };
 }

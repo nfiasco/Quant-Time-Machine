@@ -101,15 +101,15 @@ describe("headlineMetrics", () => {
 });
 
 describe("growthSentence", () => {
-  it("turns total returns into what $10,000 became", () => {
-    expect(growthSentence({ total_return: 14.044, benchmark_total_return: 7.026 }, "SPY")).toEqual({
+  it("turns total returns into what a $10,000 account became", () => {
+    expect(growthSentence({ total_return: 14.044, benchmark_total_return: 7.026 })).toEqual({
       strategy: "$150,440",
-      benchmark: "$80,260 in SPY",
+      benchmark: "$80,260",
     });
   });
 
   it("shows a loss as a smaller amount", () => {
-    expect(growthSentence({ total_return: -0.25, benchmark_total_return: null }, "SPY")).toEqual({
+    expect(growthSentence({ total_return: -0.25, benchmark_total_return: null })).toEqual({
       strategy: "$7,500",
       benchmark: null,
     });

@@ -81,7 +81,7 @@ const steps: readonly DemoStep[] = [
     href: runHref,
     linkLabel: "Open the saved result",
     show: [
-      "$10,000 became $150,438, against $80,263 in SPY.",
+      "Trading the strategy grew a $10,000 account to $150,438. Buying and holding SPY grew it to $80,263.",
       "18.5% a year against SPY’s 13.9%. Sharpe 1.06. Worst fall −22%.",
       "The warnings: missing data, and what the run assumed instead.",
     ],
