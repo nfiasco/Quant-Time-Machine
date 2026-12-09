@@ -15,8 +15,29 @@ const unavailable: AuthFormState = {
   message: "Accounts are temporarily unavailable. Please try again later.",
 };
 
-function failure(error: AuthError, email?: string): AuthFormState {
-  if (!error.status || error.status >= 500) return { ...unavailable, values: { email } };
+/**
+ * Record why Supabase could not answer, so the cause shows in the server logs
+ * (Vercel → Logs). Never log the email address or password.
+ */
+function logProviderProblem(action: string, problem: unknown) {
+  const detail =
+    problem instanceof Error
+      ? {
+          name: problem.name,
+          message: problem.message,
+          status: (problem as Partial<AuthError>).status,
+          code: (problem as Partial<AuthError>).code,
+          cause: problem.cause instanceof Error ? problem.cause.message : problem.cause,
+        }
+      : { problem: String(problem) };
+  console.error(`[auth] ${action}: Supabase Auth did not answer`, detail);
+}
+
+function failure(error: AuthError, email?: string, action = "request"): AuthFormState {
+  if (!error.status || error.status >= 500) {
+    logProviderProblem(action, error);
+    return { ...unavailable, values: { email } };
+  }
   const messages: Record<string, string> = {
     invalid_credentials: "The email or password is incorrect.",
     email_not_confirmed:
@@ -45,8 +66,9 @@ export async function signIn(_previous: AuthFormState, formData: FormData): Prom
   if (!client) return { ...unavailable, values: { email } };
   try {
     const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error) return failure(error, email);
-  } catch {
+    if (error) return failure(error, email, "sign-in");
+  } catch (problem) {
+    logProviderProblem("sign-in", problem);
     return { ...unavailable, values: { email } };
   }
   revalidatePath("/", "layout");
@@ -67,9 +89,10 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
       password,
       options: { emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(next)}` },
     });
-    if (error) return failure(error, email);
+    if (error) return failure(error, email, "sign-up");
     signedIn = !!data.session;
-  } catch {
+  } catch (problem) {
+    logProviderProblem("sign-up", problem);
     return { ...unavailable, values: { email } };
   }
   if (signedIn) {
@@ -97,8 +120,9 @@ export async function requestPasswordReset(
     const { error } = await client.auth.resetPasswordForEmail(email, {
       redirectTo: `${siteUrl}/auth/callback?next=/reset-password`,
     });
-    if (error) return failure(error, email);
-  } catch {
+    if (error) return failure(error, email, "password reset");
+  } catch (problem) {
+    logProviderProblem("password reset", problem);
     return { ...unavailable, values: { email } };
   }
   return {
@@ -122,8 +146,9 @@ export async function updatePassword(
     if (userError || !data.user)
       return { status: "error", message: "Your reset link has expired. Request a new one." };
     const { error } = await client.auth.updateUser({ password });
-    if (error) return failure(error);
-  } catch {
+    if (error) return failure(error, undefined, "password update");
+  } catch (problem) {
+    logProviderProblem("password update", problem);
     return unavailable;
   }
   revalidatePath("/", "layout");
@@ -138,8 +163,9 @@ export async function signOut(): Promise<AuthFormState> {
   if (!client) return unavailable;
   try {
     const { error } = await client.auth.signOut({ scope: "local" });
-    if (error) return failure(error);
-  } catch {
+    if (error) return failure(error, undefined, "sign-out");
+  } catch (problem) {
+    logProviderProblem("sign-out", problem);
     return unavailable;
   }
   revalidatePath("/", "layout");
