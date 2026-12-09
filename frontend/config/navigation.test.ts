@@ -31,6 +31,11 @@ describe("navSections", () => {
     expect(routes.compare.href).toBe("/compare");
   });
 
+  it("keeps the presenter guide out of the sidebar", () => {
+    expect(items).not.toContain(routes.demo);
+    expect(routes.demo.href).toBe("/demo");
+  });
+
   it("lists each page once", () => {
     const hrefs = items.map((item) => item.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);

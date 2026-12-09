@@ -21,7 +21,7 @@ import { parseAsOf } from "@/lib/time";
  * canonical-backtest.md). Step 3 reaches the same run from the builder, so this link is a
  * shortcut, not the only path: a local API may not have it.
  */
-const CANONICAL_RUN_ID = "40365a9a819b04a02bfb31d1e915ff4127fa1ac830959b4b62eaf6f45a0afed2";
+export const CANONICAL_RUN_ID = "40365a9a819b04a02bfb31d1e915ff4127fa1ac830959b4b62eaf6f45a0afed2";
 
 type Step = {
   icon: LucideIcon;

@@ -14,6 +14,7 @@ import {
   LayersIcon,
   LayoutDashboardIcon,
   LogInIcon,
+  PresentationIcon,
   ShieldCheckIcon,
   SparklesIcon,
   UserPlusIcon,
@@ -196,6 +197,14 @@ export const routes = {
       "What the app stores (your email address and a hashed password), why, and where (Supabase).",
       "How to ask the team to delete your account.",
     ],
+  },
+  demo: {
+    title: "Presenter guide",
+    href: "/demo",
+    icon: PresentationIcon,
+    description:
+      "The showcase demo in five steps, with what to say and a link that opens each step.",
+    status: "live",
   },
   assistant: {
     title: "AI assistant",

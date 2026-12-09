@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { succeededRun } from "@/features/backtests/fixtures/backtest-run";
-import { describeProgress, describeRun, headlineMetrics } from "@/features/backtests/run-status";
+import {
+  describeProgress,
+  describeRun,
+  growthSentence,
+  headlineMetrics,
+} from "@/features/backtests/run-status";
 
 // Statuses, progress, and errors as api-v1.md documents them (GET /v1/backtests/{run_id}).
 describe("describeRun", () => {
@@ -92,5 +97,21 @@ describe("headlineMetrics", () => {
     const [cagr, , sharpe] = headlineMetrics(metrics, "SPY");
     expect(cagr).toMatchObject({ value: "—", detail: "SPY: not available", tone: null });
     expect(sharpe).toMatchObject({ value: "—", detail: "Volatility not available" });
+  });
+});
+
+describe("growthSentence", () => {
+  it("turns total returns into what $10,000 became", () => {
+    expect(growthSentence({ total_return: 14.044, benchmark_total_return: 7.026 }, "SPY")).toEqual({
+      strategy: "$150,440",
+      benchmark: "$80,260 in SPY",
+    });
+  });
+
+  it("shows a loss as a smaller amount", () => {
+    expect(growthSentence({ total_return: -0.25, benchmark_total_return: null }, "SPY")).toEqual({
+      strategy: "$7,500",
+      benchmark: null,
+    });
   });
 });

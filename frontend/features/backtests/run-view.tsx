@@ -37,6 +37,8 @@ import type { RunResultsData } from "@/features/backtests/results-data";
 import {
   describeProgress,
   describeRun,
+  EXAMPLE_INVESTMENT,
+  growthSentence,
   headlineMetrics,
   type RunState,
 } from "@/features/backtests/run-status";
@@ -197,10 +199,27 @@ function RunHeadline({ run }: { run: BacktestRun }) {
   const { metrics, warnings } = run.result;
   const start = parseIsoDate(metrics.start.session);
   const end = parseIsoDate(metrics.end.session);
+  const growth = growthSentence(metrics, run.spec.benchmark);
 
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {growth ? (
+        <p className="rounded-lg border bg-muted/40 p-4 text-base text-pretty">
+          If you had invested{" "}
+          <strong className="font-semibold">${EXAMPLE_INVESTMENT.toLocaleString("en-US")}</strong>
+          {start ? ` at the close on ${formatEtDate(start)}` : ""}, it would be worth{" "}
+          <strong className="font-semibold tabular-nums">{growth.strategy}</strong>
+          {end ? ` on ${formatEtDate(end)}` : " at the end"}, after costs.
+          {growth.benchmark ? (
+            <>
+              {" "}
+              The same amount would be worth{" "}
+              <strong className="font-semibold tabular-nums">{growth.benchmark}</strong>.
+            </>
+          ) : null}
+        </p>
+      ) : null}
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {headlineMetrics(metrics, run.spec.benchmark).map((headline) => (
           <div key={headline.label} className="flex flex-col gap-1 rounded-lg border p-3">
             <dt className="text-xs text-muted-foreground">{headline.label}</dt>
