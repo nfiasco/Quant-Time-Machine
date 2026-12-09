@@ -58,6 +58,7 @@ const form = (values: Record<string, string> = {}) => {
     email: user.email,
     password: "test-password-42",
     next: "/experiments?view=recent",
+    confirmPassword: values.password ?? "test-password-42",
     ...values,
   }).forEach(([key, value]) => data.set(key, value));
   return data;
