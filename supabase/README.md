@@ -32,6 +32,16 @@ npx supabase db push --dry-run
 
 Before applying to an existing hosted database, compare migration history and review any old sample-data tables. The initial migration changes defaults for future tables/functions; it neither imports market data nor changes existing table grants. Existing sample-data tables need a separate access review before using the project for private user data.
 
+## When sign-in says "Accounts are temporarily unavailable"
+
+This message means the app could not reach Supabase Auth. Do these steps:
+
+1. Run `npm run auth:check` in `frontend/` with the same URL and key that Vercel has. The script sends no email or password. It reports if the project host is missing from DNS (paused or deleted), if the key is wrong, and if sign-up or email sign-in is off.
+2. Open Vercel → the frontend project → Logs. Each failure writes a line that starts with `[auth]` and shows the cause.
+3. On 2026-12-09, the project in the table above (`fjuwinoxwmjddotdpghj`) was not in DNS. A paused free-plan project must be restored in the Supabase dashboard. If it is gone, make a new project, put its URL and publishable key in Vercel, and redeploy.
+4. After the project answers, set Auth → URL Configuration: Site URL `https://quant-time-machine-uy5f.vercel.app`, and add `https://quant-time-machine-uy5f.vercel.app/auth/callback` to the redirect URLs.
+5. **Confirm email** is off (2026-12-09), so a new account signs in at once and gets no email. If you turn it on again, set up SMTP: Supabase's built-in mail sends only to members of your Supabase team.
+
 ## Local CLI and Docker
 
 Install Node.js 24 (the repository's `.nvmrc`) and a running Docker-compatible engine. Run CLI commands from the repository root:
@@ -52,7 +62,7 @@ npm ci
 npm run dev
 ```
 
-Local email confirmations are enabled, and passwords require at least 8 characters. Use the local inbox to confirm an account and follow recovery links without sending real emails. Stop services with `npx supabase stop`; do not use `--no-backup` unless you intend to discard local data. Docker was not available during this implementation, so local migration replay remains to be verified on a Docker-equipped machine.
+Local email confirmations are off, and passwords require at least 8 characters. Use the local inbox to confirm an account and follow recovery links without sending real emails. Stop services with `npx supabase stop`; do not use `--no-backup` unless you intend to discard local data. Docker was not available during this implementation, so local migration replay remains to be verified on a Docker-equipped machine.
 
 ## Migration workflow
 
@@ -107,7 +117,7 @@ For each environment (including individual Vercel previews):
 
 - Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the same project. The app also accepts `SUPABASE_URL`, and public keys named `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_PUBLISHABLE_KEY`, or `SUPABASE_ANON_KEY` from existing integrations. Secret/service-role keys are rejected by the app.
 - Set server-only `SITE_URL` to the exact frontend origin (`NEXT_PUBLIC_SITE_URL` is also accepted). In Vercel Production only, an unset site URL defaults to `https://${VERCEL_PROJECT_PRODUCTION_URL}`; previews still need an explicit origin. Add the selected origin's `/auth/callback` to Supabase Auth's redirect allow-list, and set its Site URL. Avoid broad production wildcards.
-- Enable email/password sign-up, **Confirm email**, and minimum password length 8 in the hosted dashboard. SQL migrations do not change these settings.
+- Enable email/password sign-up and minimum password length 8 in the hosted dashboard. Turn **Confirm email** off (2026-12-09): new accounts sign in at once. SQL migrations do not change these settings.
 - Standard Supabase `{{ .ConfirmationURL }}` email templates work with the PKCE `/auth/callback?code=...` handler. Open links in the same browser used to request them. Invalid/expired links offer a new request rather than showing raw provider errors.
 - Optional cross-browser token-hash templates are supported at `/auth/confirm`: confirmation uses `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup`; recovery uses `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`. The handler accepts only those two token types and sends recovery sessions to `/reset-password`.
 - Configure a real SMTP provider for hosted teammate/demo mail. Supabase's built-in mail service restricts recipients and delivery rates; validate sender delivery before the demo. Do not add SMTP credentials to source control.

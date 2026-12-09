@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/navigation";
 import { requestPasswordReset, signIn, signUp, updatePassword } from "@/features/auth/actions";
+import { PasswordInput } from "@/features/auth/password-input";
 import {
   initialAuthFormState,
   PASSWORD_MIN_LENGTH,
@@ -87,9 +88,8 @@ export function CredentialsForm({ mode, available, next, notice }: CredentialsFo
             <FieldLabel htmlFor={`${mode}-password`}>
               {mode === "reset-password" ? "New password" : "Password"}
             </FieldLabel>
-            <Input
+            <PasswordInput
               {...fieldProps("password")}
-              type="password"
               autoComplete={newPassword ? "new-password" : "current-password"}
               required
               minLength={newPassword ? PASSWORD_MIN_LENGTH : undefined}
@@ -100,6 +100,20 @@ export function CredentialsForm({ mode, available, next, notice }: CredentialsFo
               </FieldDescription>
             ) : null}
             <FieldError id={`${mode}-password-error`}>{errors.password}</FieldError>
+          </Field>
+        ) : null}
+        {newPassword ? (
+          <Field data-invalid={errors.confirmPassword ? true : undefined}>
+            <FieldLabel htmlFor={`${mode}-confirmPassword`}>
+              {mode === "reset-password" ? "Confirm new password" : "Confirm password"}
+            </FieldLabel>
+            <PasswordInput
+              {...fieldProps("confirmPassword")}
+              autoComplete="new-password"
+              required
+              minLength={PASSWORD_MIN_LENGTH}
+            />
+            <FieldError id={`${mode}-confirmPassword-error`}>{errors.confirmPassword}</FieldError>
           </Field>
         ) : null}
       </FieldGroup>

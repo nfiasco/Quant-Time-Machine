@@ -6,7 +6,7 @@ export const PASSWORD_MIN_LENGTH = 8;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type AuthField = "email" | "password";
+export type AuthField = "email" | "password" | "confirmPassword";
 export type AuthMode = "sign-in" | "sign-up" | "forgot-password" | "reset-password";
 
 export type AuthFormState = {
@@ -26,6 +26,7 @@ export function validateCredentials(
 ): { email: string; password: string; fieldErrors: Partial<Record<AuthField, string>> } {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
   const fieldErrors: Partial<Record<AuthField, string>> = {};
 
   if (mode !== "reset-password" && !email) {
@@ -41,6 +42,12 @@ export function validateCredentials(
     password.length < PASSWORD_MIN_LENGTH
   ) {
     fieldErrors.password = `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
+  }
+
+  if (["sign-up", "reset-password"].includes(mode)) {
+    if (!confirmPassword) fieldErrors.confirmPassword = "Enter your password again.";
+    else if (confirmPassword !== password)
+      fieldErrors.confirmPassword = "The passwords do not match.";
   }
 
   return { email, password, fieldErrors };
