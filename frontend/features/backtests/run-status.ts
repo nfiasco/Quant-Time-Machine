@@ -123,3 +123,30 @@ function signedReturn(value: number | null): Pick<Headline, "value" | "tone"> {
     tone: text.startsWith("+") ? "positive" : text.startsWith("−") ? "negative" : null,
   };
 }
+
+/** The amount the plain-English result starts from. */
+export const EXAMPLE_INVESTMENT = 10_000;
+
+const WHOLE_DOLLARS = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+/**
+ * The headline result in everyday words: what a $10,000 account trading the strategy would
+ * be worth at the end, after costs, and what buying and holding the benchmark would be worth. Null when the total return is unknown.
+ */
+export function growthSentence(
+  metrics: Pick<BacktestMetrics, "total_return" | "benchmark_total_return">,
+): { strategy: string; benchmark: string | null } | null {
+  if (!Number.isFinite(metrics.total_return)) return null;
+  const worth = (total: number) => WHOLE_DOLLARS.format(EXAMPLE_INVESTMENT * (1 + total));
+  return {
+    strategy: worth(metrics.total_return),
+    benchmark:
+      metrics.benchmark_total_return === null || !Number.isFinite(metrics.benchmark_total_return)
+        ? null
+        : worth(metrics.benchmark_total_return),
+  };
+}

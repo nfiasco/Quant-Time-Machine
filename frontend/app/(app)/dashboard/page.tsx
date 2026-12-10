@@ -11,6 +11,8 @@ import { FeaturedExperimentCard } from "@/features/dashboard/featured-experiment
 import { HowItWorks } from "@/features/dashboard/how-it-works";
 import { QuickStartCard } from "@/features/dashboard/quick-start-card";
 import { RecentRunsCard } from "@/features/dashboard/recent-runs-card";
+import { StartHereCard } from "@/features/dashboard/start-here-card";
+import { WhyItMattersCard } from "@/features/dashboard/why-it-matters-card";
 
 export const metadata = routeMetadata(routes.dashboard);
 
@@ -37,7 +39,7 @@ export default function DashboardPage() {
               <Button asChild>
                 <Link href={routes.timeMachine.href}>
                   <CalendarClockIcon data-icon="inline-start" />
-                  Open time machine
+                  Open the Time Machine
                 </Link>
               </Button>
             </>
@@ -47,6 +49,10 @@ export default function DashboardPage() {
           <ApiOfflineHint />
         </Suspense>
       </div>
+
+      <WhyItMattersCard />
+
+      <StartHereCard />
 
       <QuickStartCard />
 

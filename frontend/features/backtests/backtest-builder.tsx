@@ -394,7 +394,7 @@ export function BacktestBuilder({
                     id="bt-costs"
                     label="Costs (bps per trade)"
                     error={errors["costs.bps_per_trade"]}
-                    description="Charged on the value of every trade: 10 is 0.1%."
+                    description="Basis points, charged on the value of every trade: 10 bps is 0.1%."
                   >
                     {(control) => (
                       <Input

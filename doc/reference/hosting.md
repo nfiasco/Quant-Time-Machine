@@ -215,6 +215,20 @@ On a new account, or after an accident, run these from the repository root, in t
 - **No SLA** below Enterprise. The 2026 incidents are listed in the [benchmark](#railway-vs-cloud-run-measured-2026-11-06).
 - **Network blocks:** on 2026-11-05, Railway reported outside networks blocking its IP addresses. Check the API from campus Wi-Fi before a demo.
 
+### After the showcase
+
+`SUPABASE_URL` isn't set on the `api` service, so `GET /v1/me` answers 503 `auth_unavailable`. The server logs one warning about it as it starts. The experiments page shows a notice instead of an error, so the showcase needs no change. After the showcase, the owner does these steps:
+
+1. Set the variable on the `api` service:
+
+   ```bash
+   railway variable set SUPABASE_URL=https://fjuwinoxwmjddotdpghj.supabase.co --service api
+   ```
+
+   It's the project's public URL, not a secret. The server uses it to fetch Supabase's public signing keys and verify tokens. No key or other variable is needed.
+2. Let Railway redeploy (about 12 seconds of outage, [above](#deploys)). Don't do it during a backtest run.
+3. Check that the startup warning is gone from `railway logs`, and that `/v1/me` answers 200 for a signed-in user.
+
 ### Next steps
 
 - [x] Subscribe to Hobby, and set the usage limits: an email at $5 and a hard limit at $10 (2026-11-07).

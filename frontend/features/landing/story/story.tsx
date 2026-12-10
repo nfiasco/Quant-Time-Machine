@@ -118,7 +118,7 @@ function StoryClose() {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Accounts aren&apos;t live yet. The workspace works without one.
+        You don&apos;t need an account to explore the workspace.
       </p>
     </div>
   );

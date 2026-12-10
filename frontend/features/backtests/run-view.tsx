@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { ErrorState } from "@/components/feedback/error-state";
+import { PageGuide } from "@/components/feedback/page-guide";
 import { RetryButton } from "@/components/feedback/retry-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -36,6 +37,8 @@ import type { RunResultsData } from "@/features/backtests/results-data";
 import {
   describeProgress,
   describeRun,
+  EXAMPLE_INVESTMENT,
+  growthSentence,
   headlineMetrics,
   type RunState,
 } from "@/features/backtests/run-status";
@@ -103,7 +106,17 @@ export function RunView({
       <RunStatusCard run={run} state={state} />
 
       {run.status === "succeeded" && run.result && results ? (
-        <RunResults run={run} result={run.result} data={results} />
+        <>
+          <PageGuide
+            whatItDoes="Read this page top to bottom: what the run assumed, the growth chart, and the metrics."
+            steps={[
+              "Check the assumptions: decision time, fill, costs, and data version.",
+              "Compare the growth chart and the metrics with the benchmark.",
+              "Pick a rebalance, such as June 1, 2020. See each stock's inputs and the filing they came from.",
+            ]}
+          />
+          <RunResults run={run} result={run.result} data={results} />
+        </>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
@@ -186,10 +199,29 @@ function RunHeadline({ run }: { run: BacktestRun }) {
   const { metrics, warnings } = run.result;
   const start = parseIsoDate(metrics.start.session);
   const end = parseIsoDate(metrics.end.session);
+  const growth = growthSentence(metrics);
 
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {growth ? (
+        <p className="rounded-lg border bg-muted/40 p-4 text-base text-pretty">
+          Trading this strategy
+          {start && end ? ` from ${formatEtDate(start)} to ${formatEtDate(end)}` : ""}, with{" "}
+          {metrics.periods} monthly {metrics.periods === 1 ? "rebalance" : "rebalances"}, would have
+          grown a{" "}
+          <strong className="font-semibold">${EXAMPLE_INVESTMENT.toLocaleString("en-US")}</strong>{" "}
+          account to <strong className="font-semibold tabular-nums">{growth.strategy}</strong>,
+          after trading costs.
+          {growth.benchmark ? (
+            <>
+              {" "}
+              Buying and holding {run.spec.benchmark} over the same dates would have grown it to{" "}
+              <strong className="font-semibold tabular-nums">{growth.benchmark}</strong>.
+            </>
+          ) : null}
+        </p>
+      ) : null}
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {headlineMetrics(metrics, run.spec.benchmark).map((headline) => (
           <div key={headline.label} className="flex flex-col gap-1 rounded-lg border p-3">
             <dt className="text-xs text-muted-foreground">{headline.label}</dt>

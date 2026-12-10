@@ -2,6 +2,7 @@
 
 import io
 import json
+import logging
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,7 +19,7 @@ from pydantic import SecretStr
 
 from app.auth import AUTH_TIMEOUT_SECONDS, InvalidAccessToken, TokenVerifier
 from app.config import Settings
-from app.main import create_app
+from app.main import AUTH_NOT_CONFIGURED_WARNING, create_app
 
 PROJECT = "https://fixture.supabase.co"
 USER_ID = "5ae11ec7-df18-4e7d-bdeb-45ba0eb0029a"
@@ -344,6 +345,29 @@ def test_missing_configuration_keeps_public_routes_usable(
         assert client.get("/health").status_code == 200
         assert client.get("/v1/catalog/signals").status_code == 200
         assert client.get("/v1/knowledge-time?as_of=2020-06-05").status_code == 200
+
+
+def test_missing_configuration_logs_one_warning_at_startup(
+    tmp_path: Path, keys: list[SigningKey], caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.WARNING, logger="app.main")
+    settings = Settings(_env_file=None, data_dir=tmp_path)
+    with TestClient(create_app(settings)) as client:
+        response = authenticated(client, token(keys[0]))
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "auth_unavailable"
+    warnings = [r.getMessage() for r in caplog.records if r.name == "app.main"]
+    assert warnings == [AUTH_NOT_CONFIGURED_WARNING]
+    assert "SUPABASE_URL" in warnings[0]
+
+
+def test_configured_auth_logs_no_startup_warning(
+    settings: Settings, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.WARNING, logger="app.main")
+    with TestClient(create_app(settings)):
+        pass
+    assert not [r for r in caplog.records if r.name == "app.main"]
 
 
 def test_public_market_reads_ignore_an_invalid_optional_token(

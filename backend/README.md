@@ -500,6 +500,23 @@ The API runs on Railway's Hobby plan (D4) at <https://quant-time-machine-api.up.
 
 `.dockerignore` keeps `data/` and `.env` out of the build, because a build from a local folder, such as `docker build` or `railway up`, sends whatever isn't excluded there, git-ignored or not. Keep it that way. Before Railway, the API ran on Fly.io on a free trial that lapsed on 2026-10-31.
 
+## Performance baseline (S15.2)
+
+[`scripts/timing_baseline.py`](scripts/timing_baseline.py) times single as-of lookups against NFR-5's target of 300 ms. It asks about June 5, 2020 at 09:30 ET: the snapshot for AAPL and UNRATE, UNRATE and its revisions, Apple's filings, and its fundamentals. It prints a Markdown table of each request's p50 and p95 in milliseconds. From `backend/`:
+
+```bash
+uv run python scripts/timing_baseline.py                            # in process, on DATA_DIR's store
+uv run python scripts/timing_baseline.py --repeat 50 --cache        # time repeats from the cache
+uv run python scripts/timing_baseline.py --url http://localhost:8000  # a running API
+```
+
+- In process, the cache of as-of answers is off unless you pass `--cache`, so each request reads the store.
+- The script is read-only. It writes nothing to the store or to `DATA_DIR/runs`.
+- With no local store, it prints a message and exits 0. It exits 1 if a request doesn't answer 200.
+- It doesn't time the canonical backtest.
+
+[`tests/test_timing_baseline.py`](tests/test_timing_baseline.py) runs its requests against the fixture store, with no network calls.
+
 ## Spikes
 
 [`spikes/`](spikes/) holds the experiments behind the data, storage, and hosting decisions: the ALFRED, EDGAR, and price-source explorations, the storage benchmark, and the hosting measurements. See [`spikes/README.md`](spikes/README.md) for what each needs and how to run it. Their findings are written up in [`doc/reference/data-sources.md`](../doc/reference/data-sources.md), [`doc/reference/storage.md`](../doc/reference/storage.md), and [`doc/reference/hosting.md`](../doc/reference/hosting.md).

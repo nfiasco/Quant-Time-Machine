@@ -1,5 +1,6 @@
 """FastAPI application entry point: creates the app and registers the API routers."""
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -13,6 +14,13 @@ from app.auth import TokenVerifier
 from app.config import Settings, get_settings
 from app.run_queue import RunQueue
 
+logger = logging.getLogger(__name__)
+
+AUTH_NOT_CONFIGURED_WARNING = (
+    "Supabase auth is not configured (SUPABASE_URL is empty); "
+    "/v1/me will return 503 auth_unavailable until it is set."
+)
+
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -22,6 +30,10 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     first request. That's done here, not in `create_app`: building an app, as a test
     does, must not fail a run that a server on the same data folder has going.
     """
+    settings: Settings = app.state.settings
+    if not settings.supabase_url:
+        # Names the variable only. Never log keys or tokens here.
+        logger.warning(AUTH_NOT_CONFIGURED_WARNING)
     runs: RunQueue = app.state.run_queue
     runs.recover()
     yield

@@ -1,9 +1,12 @@
+import { PageGuide } from "@/components/feedback/page-guide";
+import { Term } from "@/components/knowledge/term";
 import { PageHeader } from "@/components/layout/page-header";
 import { routeMetadata, routes } from "@/config/navigation";
 import { demoMoment } from "@/features/time-machine/example-moment";
 import { ExplorerEmpty } from "@/features/time-machine/explorer-empty";
 import { ExplorerForm } from "@/features/time-machine/explorer-form";
 import {
+  demoQuery,
   explorerHref,
   fieldErrorsFromFailure,
   parseExplorerUrl,
@@ -72,6 +75,20 @@ export default async function TimeMachinePage(props: PageProps<"/time-machine">)
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={routes.timeMachine.title} description={routes.timeMachine.description} />
+      <PageGuide
+        whatItDoes={
+          <>
+            Pick a past moment, the <Term k="knowledgeTime" />. See which facts were public then
+            (Known) and which came out later (Not yet known).
+          </>
+        }
+        steps={[
+          "Choose a date and time, in New York time.",
+          "Add companies, economic series, or both.",
+          "Read the two columns. Follow a link to see the filing or the revision history.",
+        ]}
+        example={{ label: formatEtDateTime(demoMoment), href: explorerHref(demoQuery) }}
+      />
 
       {/* While the form loads the next view it carries data-pending, which dims the results. */}
       <div className="group/explorer flex flex-col gap-6">

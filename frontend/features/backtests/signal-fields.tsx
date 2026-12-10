@@ -140,6 +140,12 @@ function SignalRowFields({
           label="ID"
           labelContext={context}
           error={errors[path]}
+          description={
+            <>
+              A short name you choose. The filters below use it, for example{" "}
+              <code className="font-mono">mom_12_1</code>.
+            </>
+          }
           compact
         >
           {(control) => (
@@ -163,6 +169,7 @@ function SignalRowFields({
           label="Kind"
           labelContext={context}
           error={errors[`${path}.type`]}
+          description="What the signal measures. Its definition is below."
           compact
         >
           {(control) => (
