@@ -11,8 +11,8 @@
 - **CISC 499 (Spring 2027):** MCP tools and an AI research assistant that turns questions into structured experiments, plus look-ahead-bias detection, experiment tracking, strategy comparison, and robustness testing.
 - **Ground rule:** the AI translates; deterministic code calculates. Every number comes from tested code, and every input carries the time it became public.
 - **Size:** 16 epics and 104 stories; 69 are P0 for their semester demo. S2.1 (interviews) was removed from scope on November 16. Sprints are two weeks long; Sprint 1 began Monday, September 28, 2026.
-- **Progress** totals 58 Done, 3 In progress, and 43 Backlog.
-- **Next delivery work** includes the methodology page (S9.7), the performance baseline (S15.2), and the first usability test (S15.3). Sign-in (S16.1, S16.3) waits for verification against the hosted Supabase project, and the rest of the accounts work (E16) waits for the team's decision ([planning record](project/planning.md)).
+- **Progress** totals 58 Done, 3 In progress, 1 In review (S15.2), and 42 Backlog.
+- **Next delivery work** includes the methodology page (S9.7) and the first usability test (S15.3). The performance baseline (S15.2) is in review. Sign-in (S16.1, S16.3) waits for verification against the hosted Supabase project, and the rest of the accounts work (E16) waits for the team's decision ([planning record](project/planning.md)).
 - **Public demo constraint:** raw Tiingo prices remain disabled on the deployed API pending display rights. The [landing-page example](#s98-public-landing-page) is static; it is not the live explorer.
 
 ## Contents
@@ -438,7 +438,7 @@ Targets are retained from the committed plan. A passed target does not close inc
 | [M2](https://github.com/nfiasco/Quant-Time-Machine/milestone/4) | Walking skeleton | Oct 25, 2026 | 17/18 | **In progress.** Only S16.1, the Supabase spike, remains; accounts wait for the team's decision. The live June 5 page (S9.1, through S9.2), the tool comparison (S2.2), and the evaluation plan (S2.4) are done. |
 | [M3](https://github.com/nfiasco/Quant-Time-Machine/milestone/5) | Point-in-time data v1 | Nov 8, 2026 | 14/15 | **In progress.** Only S16.2, the account schema, remains, with the rest of E16. The live explorer (S9.2) is merged. Interviews (S2.1) were removed from scope on November 16. |
 | [M4](https://github.com/nfiasco/Quant-Time-Machine/milestone/15) | Backtester v1 | Nov 22, 2026 | 10/11 | **In progress.** *Dec 5:* the canonical example runs end to end and deterministically, with an audit, and the backtest API, the coverage report, the revision viewer, and token verification are Done. Only sign-in (S16.3) remains. |
-| [M5](https://github.com/nfiasco/Quant-Time-Machine/milestone/6) | Web UI and CISC 498 demo | Dec 2026, per the course calendar | 6/11 | **In progress.** As of December 6, the deployment, typed client, filing timeline, builder, results page, and showcase deliverables (S15.4) are Done. The methodology page (S9.7), performance baseline (S15.2), usability test (S15.3), saved experiments (S16.5), and privacy page (S16.6) remain. |
+| [M5](https://github.com/nfiasco/Quant-Time-Machine/milestone/6) | Web UI and CISC 498 demo | Dec 2026, per the course calendar | 6/11 | **In progress.** As of December 6, the deployment, typed client, filing timeline, builder, results page, and showcase deliverables (S15.4) are Done. The methodology page (S9.7), performance baseline (S15.2), usability test (S15.3), saved experiments (S16.5), and privacy page (S16.6) remain. *Dec 11:* the performance baseline is in review. |
 | [M6](https://github.com/nfiasco/Quant-Time-Machine/milestone/16) | Hardening and AI groundwork | Feb 21, 2027 | 0/7 | **In progress.** Only reusable share-count groundwork exists for universe v2; spring scope remains planned. |
 | [M7](https://github.com/nfiasco/Quant-Time-Machine/milestone/17) | AI research assistant alpha | Mar 21, 2027 | 0/11 | **Planned.** MCP, assistant execution, persistent runs, and public access control are not implemented. |
 | [M8](https://github.com/nfiasco/Quant-Time-Machine/milestone/18) | Bias detection and experiment tracking | Apr 18, 2027 | 0/11 | **Planned.** Full-run bias detection, evaluation, replay/history, and export remain planned. |
@@ -730,7 +730,7 @@ Every story in one table. Verified contributors are listed for completed stories
 | [S14.4](#s144-statistical-robustness) | Statistical robustness | E14 | P2 | L | 12 | M9 | Backlog | [#177](https://github.com/nfiasco/Quant-Time-Machine/issues/177) | See issue |
 | [S14.5](#s145-robustness-report-and-assistant-support) | Robustness report and assistant support | E14 | P1 | M | 12 | M9 | Backlog | [#178](https://github.com/nfiasco/Quant-Time-Machine/issues/178) | See issue |
 | [S15.1](#s151-deploy-the-backend-with-data) | Deploy the backend with data | E15 | P0 | M | 5 | M5 | ✅ Done | [#40](https://github.com/nfiasco/Quant-Time-Machine/issues/40) | [nfiasco](https://github.com/nfiasco) |
-| [S15.2](#s152-performance-baseline) | Performance baseline | E15 | P1 | S | 5 | M5 | Backlog | [#179](https://github.com/nfiasco/Quant-Time-Machine/issues/179) | See issue |
+| [S15.2](#s152-performance-baseline) | Performance baseline | E15 | P1 | S | 5 | M5 | In review | [#179](https://github.com/nfiasco/Quant-Time-Machine/issues/179) | See issue |
 | [S15.3](#s153-usability-test-round-1) | Usability test, round 1 | E15 | P1 | M | 6 | M5 | Backlog | [#180](https://github.com/nfiasco/Quant-Time-Machine/issues/180) | See issue |
 | [S15.4](#s154-cisc-498-demo-and-final-report) | CISC 498 demo and final report | E15 | P0 | M | 6 | M5 | ✅ Done | [#42](https://github.com/nfiasco/Quant-Time-Machine/issues/42) | [nfiasco](https://github.com/nfiasco) |
 | [S15.5](#s155-logging-monitoring-and-scheduled-data-refresh) | Logging, monitoring, and scheduled data refresh | E15 | P2 | M | 7 | M6 | Backlog | [#181](https://github.com/nfiasco/Quant-Time-Machine/issues/181) | See issue |
@@ -3270,7 +3270,7 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 
 #### S15.2 Performance baseline
 
-**Priority:** P1 · **Size:** S · **Sprint:** 5 · **Milestone:** M5 · **Area:** engine · **Depends on:** S7.8 · **Reqs:** NFR-5 · **Status:** Backlog
+**Priority:** P1 · **Size:** S · **Sprint:** 5 · **Milestone:** M5 · **Area:** engine · **Depends on:** S7.8 · **Reqs:** NFR-5 · **Status:** In review
 
 **Story:** As a user, I want backtests and lookups to feel quick, so that exploring ideas isn't frustrating.
 
@@ -3281,10 +3281,27 @@ Evidence: `frontend/features/backtests/` (`run-results.tsx`, `results-data.ts`, 
 
 **Tasks**
 
-- [ ] Write a timing harness
-- [ ] Profile and file issues
+- [x] Write a timing harness: [`timing_baseline.py`](../backend/scripts/timing_baseline.py) times the lookups the web app sends, in process or against a running API, and the canonical backtest, whole, by part, and by table.
+  - Each lookup asks about its own microsecond just after 09:30 ET on June 5, 2020, so the API's cache (S8.6) can't answer it. Repeating one request, as the first version did, times the cache.
+  - The backtest is the run the API makes, and its results must match the saved run's.
+- [x] Profile and file issues: [`performance-baseline.md`](research/performance-baseline.md) has the results, where the time goes, and what 60 seconds would take. Four issues follow from it, in M6. They have no roadmap IDs yet: numbering them is for Sprint 7 planning.
+  - Keep the data version's tables in memory ([#228](https://github.com/nfiasco/Quant-Time-Machine/issues/228))
+  - Batch the engine's reads ([#229](https://github.com/nfiasco/Quant-Time-Machine/issues/229))
+  - Read each company once in a snapshot ([#230](https://github.com/nfiasco/Quant-Time-Machine/issues/230))
+  - Make the run audit cheaper ([#231](https://github.com/nfiasco/Quant-Time-Machine/issues/231))
 
 **Progress evidence (2026-11-08):** Hosting spikes benchmark synthetic backtest-shaped workloads and lookups. They do not establish the canonical backtest baseline, because the engine is not implemented. Evidence: [PR #71](https://github.com/nfiasco/Quant-Time-Machine/pull/71), [PR #95](https://github.com/nfiasco/Quant-Time-Machine/pull/95), `backend/spikes/hosting.py`, `doc/reference/hosting.md`.
+
+**Progress evidence (2026-12-11):** Lookups and the canonical backtest are timed against NFR-5, on a laptop and on the deployed API (data version 20261111T030742Z, engine 1.1.0):
+
+- **Single lookups meet the 300 ms target.** Their p95 is at most 34 ms on a laptop and 246 ms on the deployed API.
+- **Snapshots miss it on the deployed API.** The Time Machine's example, two companies, has a p95 of 715 ms there (223 ms on the laptop), and ten companies 2,675 ms (954 ms). A repeat comes from the API's cache, in about 20 ms.
+- **The canonical backtest misses the 60-second target.** It took 182 s on the laptop, the median of three runs (181.5 to 188.3 s), with 387 MB of memory at its peak, and 368 s on the server on 2026-11-29 (S8.4).
+- **Where the time goes.** DuckDB's queries are 73% of the run: 60,642 of them, one or more for each member at each decision, each opening its table's Parquet files again. The audit's hashing is 8%.
+- **What would help.** In a trial with the store's tables held in memory, the run took 94 s, and 77 s on one DuckDB thread, with byte-identical results. Batching the reads as well should bring it to about 50 s on the laptop (estimated).
+- **Not done.** Nobody else has reviewed it. Nothing is faster yet: the fixes are the four issues. The server's backtest wasn't timed again, and nothing was measured under load.
+
+Evidence: `backend/scripts/timing_baseline.py`, `backend/tests/test_timing_baseline.py`, `doc/research/performance-baseline.md`.
 
 **GitHub:** [#179](https://github.com/nfiasco/Quant-Time-Machine/issues/179) · **Parent epic:** [#107](https://github.com/nfiasco/Quant-Time-Machine/issues/107)
 
@@ -3654,7 +3671,7 @@ Review this table at every milestone.
 | R7 | The assistant mistranslates questions or states wrong numbers | High | High | Schema-validated specs, user confirmation, numbers only from the engine, and an eval suite | S11.2, S11.3, S11.4, S11.7 |
 | R8 | The model's training data leaks hindsight into experiments | Medium | Medium | The AI translates rather than picks; time-locked tools; variant logging; research memo | S2.5, S10.3, S11.8 |
 | R9 | The scope is too big for two semesters | High | High | The live walking-skeleton page arrived on November 10, after its October 25 target; a P0-only demo path; the cut order in [§5.5](#55-if-we-fall-behind); re-plan at every milestone | All epics |
-| R10 | Hosting limits (timeouts, bundle or disk size) block long backtests | Medium | Medium | Hosting spike in Sprint 2 (S1.6); background runs (S8.4); performance baseline (S15.2). *Nov 8:* hosting benchmarks and Railway deployment are committed. The simulation is not built yet; batched reads, background execution, interruption recovery, and final CPU/memory sizing remain in S7.3/S8.4. The production volume holds the 8.6 MB universe-v1 store ([`doc/reference/hosting.md`](reference/hosting.md)). *Nov 29:* a whole canonical run took 368 seconds on the host, in the background with no time limit, and the service's limits are 4 vCPU and 2 GB, above that run's measured peak (S8.4). | S1.6, S8.4, S15.2 |
+| R10 | Hosting limits (timeouts, bundle or disk size) block long backtests | Medium | Medium | Hosting spike in Sprint 2 (S1.6); background runs (S8.4); performance baseline (S15.2). *Nov 8:* hosting benchmarks and Railway deployment are committed. The simulation is not built yet; batched reads, background execution, interruption recovery, and final CPU/memory sizing remain in S7.3/S8.4. The production volume holds the 8.6 MB universe-v1 store ([`doc/reference/hosting.md`](reference/hosting.md)). *Nov 29:* a whole canonical run took 368 seconds on the host, in the background with no time limit, and the service's limits are 4 vCPU and 2 GB, above that run's measured peak (S8.4). *Dec 11:* the [performance baseline](research/performance-baseline.md) put 73% of a run in DuckDB's queries, and filed the fixes ([#228](https://github.com/nfiasco/Quant-Time-Machine/issues/228), [#229](https://github.com/nfiasco/Quant-Time-Machine/issues/229)). | S1.6, S8.4, S15.2 |
 | R11 | AI costs grow with public use | Medium | Medium | Access control, rate limits, spend caps, and prompt caching | S11.6, S15.6 |
 | R12 | Team capacity dips around midterms, Thanksgiving, and finals | High | Medium | Lighter sprints where expected, small pull requests, pairing on critical stories, and a current board | S1.2 |
 | R13 | Knowledge silos: one person is the only one who understands XBRL or the engine | Medium | Medium | Rotate reviewers, write module docs, and pair on L-sized stories | S1.4 |

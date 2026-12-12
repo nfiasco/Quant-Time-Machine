@@ -22,7 +22,7 @@
 - **The way out: Google Cloud Run's free tier,** if paying stops being worth it, for example after graduation. It runs the same Dockerfile unchanged and costs about $0 at our traffic. To keep that move to about a day's work:
   - keep a backtest a plain function, such as `run_backtest(run_id)`, that reads its spec and writes its status and results to the run registry, so a thread on Railway and a Cloud Tasks request on Cloud Run can both call it;
   - keep the API stateless and the store read-only;
-  - batch the engine's reads (S7.3, S15.2).
+  - batch the engine's reads ([#229](https://github.com/nfiasco/Quant-Time-Machine/issues/229)).
 
 ### Railway vs Cloud Run, measured 2026-11-06
 
@@ -81,7 +81,7 @@ On an Apple-silicon Mac, with the universe v1 store (S6.5, with S5.5's XBRL fact
 | One thread, with the store rewritten as one Parquet file per table | 5.83 ms | About 3.8 minutes |
 | One thread, with DuckDB's `parquet_metadata_cache` on | 6.99 ms | About 4.5 minutes |
 
-- **Reads got slower as the store grew.** The same workload took 150 s on the M2 store, which had 24 files ([below](#a-backtest-shaped-workload)). Most of the cost is per query, not per byte: one file per table saves a third, and the metadata cache a fifth. Batching the engine's reads (S7.3, S15.2) is the real fix, on any host.
+- **Reads got slower as the store grew.** The same workload took 150 s on the M2 store, which had 24 files ([below](#a-backtest-shaped-workload)). Most of the cost is per query, not per byte: one file per table saves a third, and the metadata cache a fifth. Batching the engine's reads is the real fix, on any host. *Dec 11:* the [performance baseline](../research/performance-baseline.md) (S15.2) confirmed this on the real engine. Batching is [#229](https://github.com/nfiasco/Quant-Time-Machine/issues/229), and holding the store in memory, which saves even more at first, is [#228](https://github.com/nfiasco/Quant-Time-Machine/issues/228).
 - **On one server vCPU, expect about twice the one-thread time.** In the Fly measurements, a full-speed server vCPU ran this about 2× slower than a Mac core, so the unbatched run would take about 11–12 minutes. That's fine as a background task on Railway, tight under Lambda's 15 minutes, and far from NFR-5's 60 seconds.
 - **Peak memory** was 330 MB with the default threads and 155 MB with one.
 - **The one-thread runs** wrapped `spikes.hosting` so that every connection `app.data.store.connect()` opens sets `threads = 1`, plus `parquet_metadata_cache = true` for the last row.
