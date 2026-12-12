@@ -1,11 +1,15 @@
 import hashlib
 import json
 import shutil
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from app.data import versions
 from app.data.errors import DataVersionError
 from app.data.store import TableSpec, table_files, write_rows
 from app.data.versions import (
@@ -225,3 +229,103 @@ def test_rows_ingested_later_stay_hidden_even_from_a_listed_file(
     path.write_text(json.dumps(content), encoding="utf-8")
 
     assert values(store_dir, version.data_version) == [1.0]
+
+
+@pytest.fixture
+def loads(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The tables read into memory from here on, in order. It starts with none there."""
+    names: list[str] = []
+    load_table = versions.load_table
+
+    def recorded(connection: Any, store: Path, spec: TableSpec, files: Any) -> None:
+        names.append(spec.name)
+        load_table(connection, store, spec, files)
+
+    monkeypatch.setattr(versions, "load_table", recorded)
+    monkeypatch.setattr(versions, "_loaded", OrderedDict())
+    return names
+
+
+def three_versions(store: Path) -> list[str]:
+    """Three data versions, each with one more month than the last: 1.0, 2.0, 3.0."""
+    names = []
+    for month, now in enumerate((T1, T2, T2 + timedelta(hours=1)), start=1):
+        ingest(store, TEST_OBSERVATIONS, now, (date(2020, month, 1), float(month)))
+        manifest = write_manifest(store, TABLES, now=now)
+        assert manifest is not None
+        names.append(manifest.data_version)
+    return names
+
+
+def test_a_versions_files_are_read_into_memory_once(
+    store_dir: Path, loads: list[str]
+) -> None:
+    first, second, _ = three_versions(store_dir)
+
+    assert [values(store_dir, first) for _ in range(3)] == [[1.0]] * 3
+    assert values(store_dir, first, OTHER.name) == []
+    assert loads == [spec.name for spec in TABLES]
+
+    # Another version has tables of its own, and this one's stay as they were.
+    assert values(store_dir, second) == [1.0, 2.0]
+    assert values(store_dir, first) == [1.0]
+    assert loads == [spec.name for spec in TABLES] * 2
+
+
+def test_a_view_without_a_version_loads_nothing(
+    store_dir: Path, loads: list[str]
+) -> None:
+    three_versions(store_dir)
+
+    assert values(store_dir, None) == [1.0, 2.0, 3.0]
+    assert loads == []
+
+
+def test_old_versions_are_let_go_but_not_from_under_an_open_view(
+    store_dir: Path, loads: list[str]
+) -> None:
+    first, second, third = three_versions(store_dir)
+
+    with PointInTimeView(
+        datetime(2026, 1, 1, tzinfo=UTC),
+        data_version=first,
+        store=store_dir,
+        tables=TABLES,
+    ) as view:
+        values(store_dir, second)
+        values(store_dir, third)
+        assert [name for _, name in versions._loaded] == [second, third]
+        assert [row["value"] for row in view._select(TEST_OBSERVATIONS.name)] == [1.0]
+
+    # Reading it again loads it again, in place of the one read longest ago.
+    assert values(store_dir, first) == [1.0]
+    assert [name for _, name in versions._loaded] == [third, first]
+    assert loads == [spec.name for spec in TABLES] * 4
+
+
+def test_a_manifest_that_changed_is_loaded_again(store_dir: Path) -> None:
+    *_, third = three_versions(store_dir)
+    assert values(store_dir, third) == [1.0, 2.0, 3.0]
+
+    # As if another store had a version of the same name: it lists one file less.
+    path = store_dir / VERSIONS / f"{third}.json"
+    content = json.loads(path.read_text(encoding="utf-8"))
+    content["tables"]["test_observations"]["files"].pop()
+    path.write_text(json.dumps(content), encoding="utf-8")
+
+    assert values(store_dir, third) == [1.0, 2.0]
+
+
+def test_threads_share_one_load_and_get_their_own_answers(
+    store_dir: Path, loads: list[str]
+) -> None:
+    # As the API's requests do, some while a backtest reads an older version.
+    first, second, _ = three_versions(store_dir)
+    expected = {first: [1.0], second: [1.0, 2.0]}
+    asked = [first, second] * 40
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        answers = list(pool.map(lambda name: values(store_dir, name), asked))
+
+    assert answers == [expected[name] for name in asked]
+    assert sorted(loads) == sorted([spec.name for spec in TABLES] * 2)

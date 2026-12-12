@@ -16,6 +16,26 @@
 
 Bold misses its target. Both misses have the same cause: many small queries, each of which opens its table's Parquet files again. [Four issues](#hot-spots-and-the-issues-filed) follow from it.
 
+## Since then
+
+**2026-12-11, with the store in memory ([#228](https://github.com/nfiasco/Quant-Time-Machine/issues/228)).** A view pinned to a data version now reads tables that the process loads once, on one DuckDB thread. Measured the same evening, on the same laptop and data:
+
+| On the laptop | Baseline | Now |
+| --- | ---: | ---: |
+| Single lookups (p95) | 11–34 ms | 5–13 ms |
+| The Time Machine's example (p95) | 223 ms | 93 ms |
+| The largest snapshot, of ten companies (p95) | **954 ms** | **408 ms** |
+| The canonical backtest, the median of three runs | **182 s** | **77 s** |
+| Its CPU time | 725 s | 77 s |
+| Memory at its peak | 387 MB | 441 MB |
+
+- **The results are the same,** byte for byte, as the saved run's.
+- **Loading takes 0.1 s,** once in a process: the first request took 176 ms, and the next 5 ms.
+- **What's left of the run:** its 60,642 queries take 35 s, the audit 15 s, checking and logging the rows 14 s, and the signals, returns, and the rest of the loop 12 s. Batching the reads ([#229](https://github.com/nfiasco/Quant-Time-Machine/issues/229)) is next.
+- **The deployed API isn't measured yet.** It needs this change deployed first.
+
+The rest of this page is the baseline, as it was measured before that change.
+
 ## How it was measured
 
 [`backend/scripts/timing_baseline.py`](../../backend/scripts/timing_baseline.py) times both. From `backend/`:
@@ -23,7 +43,7 @@ Bold misses its target. Both misses have the same cause: many small queries, eac
 ```bash
 uv run python scripts/timing_baseline.py --repeat 50            # lookups, on the laptop
 uv run python scripts/timing_baseline.py --url https://quant-time-machine-api.up.railway.app
-uv run python scripts/timing_baseline.py --backtest --repeat 3  # about 10 minutes
+uv run python scripts/timing_baseline.py --backtest --repeat 3  # about 10 minutes then, 4 now
 ```
 
 - **The laptop** is an Apple M3 Pro with 11 cores and 18 GB, running macOS 27.2, Python 3.14.10, and DuckDB 1.5.6. It was on battery, with Low Power Mode off. Its lookups run inside the process, so there's no network in them.

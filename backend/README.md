@@ -196,7 +196,7 @@ npm run api:types                                                 # from fronten
 | [`timeutil.py`](app/data/timeutil.py) | The market clock, `parse_knowledge_time`, and `describe_time` ("June 5, 2020, 9:30 AM ET") |
 | [`calendar.py`](app/data/calendar.py) | The NYSE calendar: sessions, open and close times (with early closes), previous and next session, and the first trading day of a month (S3.5) |
 | [`store.py`](app/data/store.py) | The Parquet store: `TableSpec` and `write_rows` (S3.4) |
-| [`versions.py`](app/data/versions.py) | [Data versions](#data-versions): the manifest each ingestion run writes, and what a pinned view reads (S3.7) |
+| [`versions.py`](app/data/versions.py) | [Data versions](#data-versions): the manifest each ingestion run writes, and the tables a pinned view reads, held in memory (S3.7) |
 | [`tables.py`](app/data/tables.py) | Every table in the store |
 | [`view.py`](app/data/view.py) | `PointInTimeView`, the only way to read the store (S3.3) |
 | [`records.py`](app/data/records.py) | What the view's reads return, with the field names of the API contract |
@@ -269,6 +269,7 @@ A data version is the store as one finished ingestion run left it, so a saved ru
   ```
 
   A pinned view first checks that every file the version lists is still there with the same size, and the first time in a process, the same hash. If one is missing or changed, it raises `DataVersionError` instead of answering from different data. Without `data_version`, a view reads every file stored now, including any a stopped run left.
+- **In memory.** A version's files never change, so the first pinned view in a process loads its tables into memory, in about 0.1 seconds, and later views share them. Each view has its own DuckDB connection and its own knowledge time, so none sees what another can. A process holds the last two versions it read, about 100 MB each for universe v1: the newest, and the one a backtest may still be reading when it arrives.
 - **The API** pins each request to the store's newest version, `latest_data_version(store)`, echoes it as `data_version`, and keeps the answer for it (see caching under [API conventions](#api-conventions-v1)). It's `null` only if the store has no version yet: run any ingestion command once, even one that answers from the cache.
 - **Never delete or rewrite a file a version lists.** `write_rows` never does. Rebuilding a table by deleting its folder breaks the versions that list its files (see [Store](#point-in-time-data-layer)).
 
@@ -507,7 +508,7 @@ The API runs on Railway's Hobby plan (D4) at <https://quant-time-machine-api.up.
 ```bash
 uv run python scripts/timing_baseline.py              # lookups, in process, on DATA_DIR's store
 uv run python scripts/timing_baseline.py --url https://quant-time-machine-api.up.railway.app
-uv run python scripts/timing_baseline.py --backtest   # the canonical backtest: about 3 minutes a run
+uv run python scripts/timing_baseline.py --backtest   # the canonical backtest: over a minute a run
 ```
 
 - **Lookups** are requests the web app sends, as of June 5, 2020 at 09:30 ET: a macro value, filings, fundamentals, the catalogs, and snapshots of one, two, and ten companies. It prints each one's p50 and p95. `--repeat` sets how many are timed (20 by default).

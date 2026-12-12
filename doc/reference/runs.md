@@ -320,7 +320,7 @@ A folder is written whole or not at all: the files are written beside it, then m
   | `succeeded` | Its folder is saved |
   | `failed` | It stopped. `error` is a sentence that says why |
 
-- **One run at a time,** in a worker thread in the API's process, with up to five waiting. A whole canonical run peaks at about 340 MB and uses one CPU for over three minutes, and nobody signs in to start one yet.
+- **One run at a time,** in a worker thread in the API's process, with up to five waiting. A whole canonical run peaks at about 440 MB and uses one CPU for over a minute, and nobody signs in to start one yet.
 - **The saved folder decides.** A run whose folder is saved has succeeded, whatever its job file says, and even without one: a run saved by the command is served too. Submitting a saved run again answers with it and runs nothing. A job marked `succeeded` whose folder is gone is no run at all.
 - **A restart fails what was in progress.** A deploy stops the process, and the thread with it. As the server starts, it marks every job still `queued` or `running` as `failed`: "The server restarted before this run finished. Submit it again." Nothing half-written is left, because a run's folder is moved into place whole.
 - **A failed run can be submitted again.** Its job file is replaced.

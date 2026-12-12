@@ -28,8 +28,22 @@ def utc(*args: int) -> datetime:
 DEMO = utc(2020, 6, 5, 13, 30)  # June 5, 2020, at 09:30 ET
 
 
-def view_at(store: Path, knowledge_time: datetime) -> PointInTimeView:
-    return PointInTimeView(knowledge_time, store=store, tables=ALL_TABLES.values())
+@pytest.fixture(params=[None, FIXTURE_DATA_VERSION], ids=["files", "memory"])
+def data_version(request: pytest.FixtureRequest) -> str | None:
+    """A view without a data version reads the store's files, and a pinned one reads its
+    version's tables from memory. Both must keep the same promises."""
+    return request.param
+
+
+def view_at(
+    store: Path, knowledge_time: datetime, data_version: str | None = None
+) -> PointInTimeView:
+    return PointInTimeView(
+        knowledge_time,
+        data_version=data_version,
+        store=store,
+        tables=ALL_TABLES.values(),
+    )
 
 
 def latest(view: PointInTimeView, period: date) -> float | None:
@@ -47,10 +61,10 @@ def latest(view: PointInTimeView, period: date) -> float | None:
     [DEMO, utc(2026, 10, 19), utc(CANARY_YEAR, 1, 1) - timedelta(microseconds=1)],
 )
 def test_poisoned_future_row_never_returned(
-    fixture_store: Path, knowledge_time: datetime
+    fixture_store: Path, data_version: str | None, knowledge_time: datetime
 ) -> None:
     # Every fixture table has a row available in 2099 (tests/fixtures/README.md).
-    with view_at(fixture_store, knowledge_time) as view:
+    with view_at(fixture_store, knowledge_time, data_version) as view:
         for table in ALL_TABLES:
             for latest_per_key in (False, True):
                 rows = view._select(table, latest_per_key=latest_per_key)
@@ -62,26 +76,48 @@ def test_poisoned_future_row_never_returned(
             assert newest is None or newest.year < CANARY_YEAR
 
 
-def test_canary_rows_are_really_in_the_store(fixture_store: Path) -> None:
+def test_canary_rows_are_really_in_the_store(
+    fixture_store: Path, data_version: str | None
+) -> None:
     # Without this, the test above would pass on an empty store.
-    with view_at(fixture_store, utc(CANARY_YEAR, 1, 1)) as view:
+    with view_at(fixture_store, utc(CANARY_YEAR, 1, 1), data_version) as view:
         for table in ALL_TABLES:
             rows = view._select(table)
             assert any(r["available_at"].year >= CANARY_YEAR for r in rows)
 
 
-def test_a_row_is_visible_from_its_available_at(fixture_store: Path) -> None:
+def test_a_row_is_visible_from_its_available_at(
+    fixture_store: Path, data_version: str | None
+) -> None:
     published = utc(2020, 6, 5, 12, 30)  # May's first print
+    just_before = published - timedelta(microseconds=1)
 
-    with view_at(fixture_store, published) as view:
+    with view_at(fixture_store, published, data_version) as view:
         assert latest(view, date(2020, 5, 1)) == 101.0
-    with view_at(fixture_store, published - timedelta(microseconds=1)) as view:
+    with view_at(fixture_store, just_before, data_version) as view:
         assert latest(view, date(2020, 5, 1)) is None
 
 
-def test_latest_version_per_key(fixture_store: Path) -> None:
+def test_views_of_one_version_keep_their_own_times(fixture_store: Path) -> None:
+    # They share its tables in memory, and both are open at once, as a snapshot's two
+    # views and a backtest beside a request are.
+    may = date(2020, 5, 1)
+    with (
+        view_at(fixture_store, DEMO, FIXTURE_DATA_VERSION) as before,
+        view_at(fixture_store, utc(2020, 7, 2, 13, 30), FIXTURE_DATA_VERSION) as after,
+    ):
+        assert [latest(view, may) for view in (before, after, before)] == [
+            101.0,
+            101.5,  # revised that morning
+            101.0,
+        ]
+        assert len(before.access_log) == 2
+        assert len(after.access_log) == 1
+
+
+def test_latest_version_per_key(fixture_store: Path, data_version: str | None) -> None:
     def latest_values(knowledge_time: datetime) -> list[tuple[object, object]]:
-        with view_at(fixture_store, knowledge_time) as view:
+        with view_at(fixture_store, knowledge_time, data_version) as view:
             rows = view._select(
                 "test_observations",
                 where="series_id = ?",
@@ -100,11 +136,11 @@ def test_latest_version_per_key(fixture_store: Path) -> None:
 
 
 def test_latest_where_looks_only_at_each_keys_latest_version(
-    fixture_store: Path,
+    fixture_store: Path, data_version: str | None
 ) -> None:
     # On July 2, May's 101.0 was revised to 101.5. A `where` filters versions before
     # the latest is picked, so it still finds the old value; `latest_where` doesn't.
-    with view_at(fixture_store, utc(2020, 7, 2, 13, 30)) as view:
+    with view_at(fixture_store, utc(2020, 7, 2, 13, 30), data_version) as view:
         stale = view._select(
             "test_observations",
             where="value = ?",
@@ -130,8 +166,10 @@ def test_latest_where_needs_latest_per_key(store_dir: Path) -> None:
         view._select("test_observations", latest_where="true")
 
 
-def test_all_versions_known_so_far(fixture_store: Path) -> None:
-    with view_at(fixture_store, utc(2020, 7, 2, 13, 30)) as view:
+def test_all_versions_known_so_far(
+    fixture_store: Path, data_version: str | None
+) -> None:
+    with view_at(fixture_store, utc(2020, 7, 2, 13, 30), data_version) as view:
         rows = view._select(
             "test_observations",
             where="series_id = ? AND period = ?",
@@ -141,8 +179,10 @@ def test_all_versions_known_so_far(fixture_store: Path) -> None:
     assert [r["value"] for r in rows] == [101.0, 101.5]
 
 
-def test_access_log_records_every_row_read(fixture_store: Path) -> None:
-    with view_at(fixture_store, DEMO) as view:
+def test_access_log_records_every_row_read(
+    fixture_store: Path, data_version: str | None
+) -> None:
+    with view_at(fixture_store, DEMO, data_version) as view:
         latest(view, date(2020, 5, 1))
         latest(view, date(2020, 6, 1))  # not known yet: nothing to log
 
@@ -156,8 +196,10 @@ def test_access_log_records_every_row_read(fixture_store: Path) -> None:
         )
 
 
-def test_rows_come_back_with_utc_datetimes(fixture_store: Path) -> None:
-    with view_at(fixture_store, DEMO) as view:
+def test_rows_come_back_with_utc_datetimes(
+    fixture_store: Path, data_version: str | None
+) -> None:
+    with view_at(fixture_store, DEMO, data_version) as view:
         [row] = view._select("test_observations", where="series_id = 'TEST_EOD'")
 
     assert row["available_at"] == utc(2020, 6, 2, 3, 59, 59, 999999)
@@ -238,8 +280,12 @@ def test_unknown_tables_are_rejected(store_dir: Path) -> None:
 
 
 def test_only_the_store_module_touches_duckdb_and_parquet() -> None:
-    # Reads must go through PointInTimeView, so nothing else may open DuckDB or Parquet.
-    pattern = re.compile(r"\bread_parquet\b|\bimport duckdb\b|\bduckdb\.connect\b")
+    # Reads must go through PointInTimeView, so nothing else may open DuckDB or Parquet,
+    # or name the tables in memory, which hold every row, known yet or not.
+    pattern = re.compile(
+        r"\bread_parquet\b|\bimport duckdb\b|\bduckdb\.connect\b"
+        r"|\bUNFILTERED\b|\bunfiltered\."
+    )
     offenders = [
         str(path.relative_to(APP_DIR))
         for path in APP_DIR.rglob("*.py")
@@ -249,8 +295,10 @@ def test_only_the_store_module_touches_duckdb_and_parquet() -> None:
     assert offenders == []
 
 
-def test_spans_cover_only_rows_known_then(fixture_store: Path) -> None:
-    with view_at(fixture_store, DEMO) as view:
+def test_spans_cover_only_rows_known_then(
+    fixture_store: Path, data_version: str | None
+) -> None:
+    with view_at(fixture_store, DEMO, data_version) as view:
         spans = view._spans("test_observations", "period", by="series_id")
 
         # May's revision and June's first print came on July 2, and the canary in 2099.
@@ -262,8 +310,10 @@ def test_spans_cover_only_rows_known_then(fixture_store: Path) -> None:
         assert view.access_log == ()
 
 
-def test_spans_come_back_with_utc_datetimes(fixture_store: Path) -> None:
-    with view_at(fixture_store, DEMO) as view:
+def test_spans_come_back_with_utc_datetimes(
+    fixture_store: Path, data_version: str | None
+) -> None:
+    with view_at(fixture_store, DEMO, data_version) as view:
         [(first, last)] = view._spans(
             "test_observations",
             "available_at",

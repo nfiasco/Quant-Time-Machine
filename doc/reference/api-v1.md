@@ -865,7 +865,7 @@ Submit an experiment spec, poll its run, and read what the run produced (S8.4), 
 | [`GET /v1/backtests/{run_id}/members`](#get-v1backtestsrun_idmembers) | Every member of the universe at each decision, its signals' values, and whether the run held it, or why not (S9.6) |
 
 - **A run's ID names its inputs:** the SHA-256 of its spec, its data version, and the engine version, as 64 hex digits ([run records](runs.md#the-run-id-and-the-spec-hash)). The same spec on the same data is the same run, for everybody. Runs aren't tied to a user yet (S13.1).
-- **Runs take time.** The canonical spec takes about 35 seconds for 2020 to 2022, and over three minutes for 2010 to 2025. So no request waits for one: submit, then poll `GET /v1/backtests/{run_id}` every few seconds.
+- **Runs take time.** On a laptop, the canonical spec takes about 16 seconds for 2020 to 2022, and over a minute for 2010 to 2025. So no request waits for one: submit, then poll `GET /v1/backtests/{run_id}` every few seconds.
 - **One run at a time.** The server runs one and keeps up to five waiting. A sixth gets a 503 `runs_unavailable`.
 - **A run pins the store's newest data version** when it's submitted, and reads only that, however long it waits.
 - **Times are New York time,** as everywhere. The run's files hold the same instants in UTC ([run records](runs.md)).

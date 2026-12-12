@@ -16,6 +16,9 @@ row. The design is in doc/research/database-choice-review.md:
   reads only the files the manifest lists, and only rows ingested by its
   `ingested_through`, so data added later never changes a pinned answer. A listed file
   that's missing or changed raises DataVersionError instead.
+- **Its files are read once.** They never change, so the first view of a version in a
+  process loads its tables into memory, and the views after it share them
+  (`connect_version`).
 - **Listed files are never deleted or rewritten.** `write_rows` never touches a stored
   file. Deleting a table to rebuild it breaks every data version that lists its files,
   and views pinned to them fail until the files are restored.
@@ -28,6 +31,8 @@ import hashlib
 import json
 import logging
 import re
+import threading
+from collections import OrderedDict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -35,13 +40,21 @@ from pathlib import Path
 from typing import Any
 
 from app.data.errors import DataVersionError
-from app.data.store import TableSpec, summarize, table_files
+from app.data.store import (
+    Connection,
+    TableSpec,
+    connect_shared,
+    load_table,
+    summarize,
+    table_files,
+)
 from app.data.tables import TABLES
 from app.data.timeutil import to_utc
 
 __all__ = [
     "DataVersionError",
     "Manifest",
+    "connect_version",
     "latest_data_version",
     "open_version",
     "read_manifest",
@@ -248,6 +261,57 @@ def open_version(store: Path, data_version: str) -> Manifest:
         )
     _verified.add(key)
     return manifest
+
+
+MAX_LOADED = 2
+"""How many data versions a process holds in memory: the last ones read. Requests read the
+newest, and a backtest that was running when it arrived still reads the one before. Each
+takes about 100 MB for universe v1."""
+
+
+@dataclass(frozen=True)
+class _Loaded:
+    """A data version's tables in memory."""
+
+    manifest: Manifest
+    connection: Connection
+    tables: set[str]
+    """The names of those loaded so far."""
+
+
+_loaded: OrderedDict[tuple[Path, str], _Loaded] = OrderedDict()
+"""The data versions in memory, by store and name, the one read longest ago first."""
+
+_loading = threading.Lock()
+
+
+def connect_version(
+    store: Path, manifest: Manifest, tables: Iterable[TableSpec]
+) -> Connection:
+    """A connection to a data version's `tables` in memory, for one view to use and close.
+
+    `manifest` is from `open_version`, which has checked the files. The first call for a
+    version reads them, and later calls share what it read, from any thread. The tables
+    have every row in the files: the view filters them (`memory_source` in
+    app/data/store.py). What a view defines on its connection, no other can see.
+    """
+    key = (store.resolve(), manifest.data_version)
+    with _loading:
+        loaded = _loaded.pop(key, None)
+        # The same name with other files is another store's version, or one edited by hand.
+        if loaded is None or loaded.manifest != manifest:
+            loaded = _Loaded(manifest, connect_shared(), set())
+        for spec in tables:
+            if spec.name not in loaded.tables:
+                files = manifest.paths(store, spec.name)
+                load_table(loaded.connection, store, spec, files)
+                loaded.tables.add(spec.name)
+        _loaded[key] = loaded
+        while len(_loaded) > MAX_LOADED:
+            # Let go of, but not closed, which would cut off a view still reading it.
+            # DuckDB frees the memory once the last such view closes.
+            _loaded.popitem(last=False)
+        return loaded.connection.cursor()
 
 
 _NEVER_CHANGE = (

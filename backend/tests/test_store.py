@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -54,6 +57,28 @@ def test_stored_timestamps_are_aware_utc(tmp_path: Path) -> None:
         assert stored[column].utcoffset() == timedelta(0)
     assert stored["available_at"] == utc(2020, 6, 5, 12, 30)
     assert stored["ingested_at"] == utc(2026, 10, 19, 12)
+
+
+def test_a_connections_cursors_answer_in_utc_too() -> None:
+    # Each pinned view reads through a cursor, which doesn't get its connection's own
+    # settings. A process in New York shows it: on a UTC machine it would pass anyway.
+    question = "SELECT current_setting('TimeZone')"
+    code = (
+        "from app.data.store import connect, connect_shared\n"
+        "for connection in (connect(), connect_shared()):\n"
+        "    for reader in (connection, connection.cursor()):\n"
+        f'        print(reader.execute("{question}").fetchone()[0])'
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=Path(__file__).resolve().parents[1],
+        env=os.environ | {"TZ": "America/New_York"},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    assert done.stdout.split() == ["UTC"] * 4
 
 
 def test_rows_round_trip_with_their_types(tmp_path: Path) -> None:

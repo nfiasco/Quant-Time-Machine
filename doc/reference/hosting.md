@@ -81,7 +81,7 @@ On an Apple-silicon Mac, with the universe v1 store (S6.5, with S5.5's XBRL fact
 | One thread, with the store rewritten as one Parquet file per table | 5.83 ms | About 3.8 minutes |
 | One thread, with DuckDB's `parquet_metadata_cache` on | 6.99 ms | About 4.5 minutes |
 
-- **Reads got slower as the store grew.** The same workload took 150 s on the M2 store, which had 24 files ([below](#a-backtest-shaped-workload)). Most of the cost is per query, not per byte: one file per table saves a third, and the metadata cache a fifth. Batching the engine's reads is the real fix, on any host. *Dec 11:* the [performance baseline](../research/performance-baseline.md) (S15.2) confirmed this on the real engine. Batching is [#229](https://github.com/nfiasco/Quant-Time-Machine/issues/229), and holding the store in memory, which saves even more at first, is [#228](https://github.com/nfiasco/Quant-Time-Machine/issues/228).
+- **Reads got slower as the store grew.** The same workload took 150 s on the M2 store, which had 24 files ([below](#a-backtest-shaped-workload)). Most of the cost is per query, not per byte: one file per table saves a third, and the metadata cache a fifth. Batching the engine's reads is the real fix, on any host. *Dec 11:* the [performance baseline](../research/performance-baseline.md) (S15.2) confirmed this on the real engine. Holding the store in memory came first ([#228](https://github.com/nfiasco/Quant-Time-Machine/issues/228)), and took the canonical run from 182 s to 77 s on a laptop. Batching is [#229](https://github.com/nfiasco/Quant-Time-Machine/issues/229).
 - **On one server vCPU, expect about twice the one-thread time.** In the Fly measurements, a full-speed server vCPU ran this about 2× slower than a Mac core, so the unbatched run would take about 11–12 minutes. That's fine as a background task on Railway, tight under Lambda's 15 minutes, and far from NFR-5's 60 seconds.
 - **Peak memory** was 330 MB with the default threads and 155 MB with one.
 - **The one-thread runs** wrapped `spikes.hosting` so that every connection `app.data.store.connect()` opens sets `threads = 1`, plus `parquet_metadata_cache = true` for the last row.
@@ -157,7 +157,7 @@ After ingesting locally, the owner runs [`backend/scripts/upload_store.sh`](../.
 2. swaps it in: the current store becomes `/data/store.previous`, and the new one `/data/store`. Requests between the two renames, a second or two, find no store. To roll back, swap the names back with `railway volume files rename`;
 3. runs the smoke test with `--data-version`, so the API must report the version just uploaded.
 
-The first upload took 7.5 s. The API reads the store on each request, so nothing restarts. Its cache of as-of answers holds only the newest data version's, so the first request after the swap starts it over ([caching](api-v1.md#caching)).
+The first upload took 7.5 s. The API looks for the newest data version on each request, and loads it into memory the first time, so nothing restarts. Its cache of as-of answers holds only the newest data version's, so the first request after the swap starts it over ([caching](api-v1.md#caching)).
 
 The script needs three things:
 

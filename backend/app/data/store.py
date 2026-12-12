@@ -59,6 +59,14 @@ _PANDAS_DTYPES: Mapping[str, str] = {
 
 _IDENTIFIER = re.compile(r"[a-z][a-z0-9_]*", re.ASCII)
 
+type Connection = duckdb.DuckDBPyConnection
+"""A DuckDB connection, for the modules that use one but never open it."""
+
+UNFILTERED = "unfiltered"
+"""The schema that tables held in memory are in (`load_table`). They have every row, known
+yet or not, so a query reaches one only by naming the schema, which no read does:
+`price_bars` alone is the view a reader made of it, or an error."""
+
 
 class StoreError(ValueError):
     """Rows that can't be written, such as a naive timestamp or a missing column."""
@@ -118,14 +126,30 @@ def store_dir(data_dir: Path) -> Path:
     return data_dir / "store"
 
 
-def connect() -> duckdb.DuckDBPyConnection:
+def connect() -> Connection:
     """An in-memory DuckDB connection that returns TIMESTAMPTZ values in UTC.
 
     Without `SET TimeZone`, DuckDB uses the machine's time zone, so the same query
-    would return New York times on a laptop and UTC times on CI.
+    would return New York times on a laptop and UTC times on CI. It's GLOBAL because a
+    `cursor()` of the connection is a new connection to the same memory, and gets only
+    the global settings.
     """
     connection = duckdb.connect()
-    connection.execute("SET TimeZone = 'UTC'")
+    connection.execute("SET GLOBAL TimeZone = 'UTC'")
+    return connection
+
+
+def connect_shared() -> Connection:
+    """An in-memory DuckDB connection to hold tables (`load_table`) that many readers
+    share, each through a `cursor()` of its own.
+
+    Each query runs on its reader's thread alone. DuckDB's default is a thread for every
+    CPU, which made queries this small slower, and used far more CPU time (S15.2;
+    doc/research/performance-baseline.md).
+    """
+    connection = connect()
+    connection.execute("SET threads = 1")
+    connection.execute(f"CREATE SCHEMA {UNFILTERED}")
     return connection
 
 
@@ -150,6 +174,28 @@ def table_source(
         nulls = ", ".join(f"NULL::{t} AS {c}" for c, t in spec.all_columns.items())
         return f"(SELECT {nulls} WHERE false)"
     return f"read_parquet([{', '.join(sql_string(str(f)) for f in files)}])"
+
+
+def memory_source(spec: TableSpec) -> str:
+    """SQL for every row of a table held in memory (`load_table`), to use after FROM, as
+    `table_source` is for the table's files."""
+    return f"{UNFILTERED}.{spec.name}"
+
+
+def load_table(
+    connection: Connection, store: Path, spec: TableSpec, files: Sequence[Path]
+) -> None:
+    """Copy a table's rows from `files` into the memory of `connection`, one from
+    `connect_shared`, where `memory_source` names it.
+
+    They're sorted by key, then `available_at`, as each file is, so DuckDB can skip most
+    of the rows a query doesn't need.
+    """
+    connection.execute(
+        f"CREATE TABLE {memory_source(spec)} AS "
+        f"SELECT * FROM {table_source(store, spec, files)} "
+        f"ORDER BY {', '.join([*spec.key, 'available_at'])}"
+    )
 
 
 def sql_string(text: str) -> str:

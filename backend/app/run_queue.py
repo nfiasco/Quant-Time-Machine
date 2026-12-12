@@ -1,6 +1,6 @@
 """Runs in the background, and their status (S8.4; doc/reference/runs.md).
 
-A whole canonical run takes over three minutes, so the API doesn't make a request wait
+A whole canonical run takes over a minute, so the API doesn't make a request wait
 for one. `POST /v1/backtests` hands the spec to the app's `RunQueue`, which answers at
 once with the run's ID, and a page polls `GET /v1/backtests/{id}` for its status.
 
@@ -15,7 +15,7 @@ once with the run's ID, and a page polls `GET /v1/backtests/{id}` for its status
   queue calls it from a thread now. A task queue could call it the same way later
   (doc/reference/hosting.md).
 - **One run at a time.** The queue has one worker thread, and at most MAX_WAITING runs
-  wait behind the one it's running. A run peaks at about 340 MB and uses a whole CPU,
+  wait behind the one it's running. A run peaks at about 440 MB and uses a whole CPU,
   and nobody signs in to start one yet, so this bounds the memory and the bill.
 - **A saved run has succeeded,** whatever its job file says and even without one, so a
   run saved by `python -m app.runs` is served too. The run's ID names its inputs, so
@@ -58,8 +58,8 @@ JOBS = "_jobs"
 so it never clashes with one."""
 
 MAX_WAITING = 5
-"""How many runs can wait behind the one that's running. At about 200 seconds for a
-whole canonical run, the last of them starts within twenty minutes."""
+"""How many runs can wait behind the one that's running. If each is a whole canonical run,
+77 seconds on a laptop, the last of them starts within seven minutes there."""
 
 RunStatus = Literal["queued", "running", "succeeded", "failed"]
 
