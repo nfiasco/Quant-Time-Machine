@@ -1,7 +1,7 @@
 """PointInTimeView: the only way to read the point-in-time store (S3.3).
 
 A view is bound to one knowledge time T and answers only from rows with
-`available_at <= T` (doc/reference/time-model.md). It opens its own in-memory DuckDB connection
+`available_at <= T` (doc/reference/time-model.md). It has its own in-memory DuckDB connection
 and defines one SQL view per table with that condition built in, so no query on the
 connection can see a later row, even one that forgets to filter. Every read of rows goes
 through `_select`, which also re-checks each row and records it in the access log that
@@ -12,7 +12,9 @@ log.
 A view can also be pinned to a data version (S3.7, app/data/versions.py). It then
 reads only the files that version lists, and only rows ingested by then, so a saved
 run's answers never change when new data arrives. The API pins every request to the
-newest data version.
+newest data version. A pinned view reads the version's tables from memory, where the
+first one in the process loads them. An unpinned view reads the store's files at each
+query.
 
 Read functions are methods that call `_select` and return the records in
 app/data/records.py:
@@ -74,7 +76,14 @@ from app.data.sources import metrics
 from app.data.sources.alfred import SERIES, Series
 from app.data.sources.edgar import FORM_FAMILIES
 from app.data.sources.universes import UNIVERSES, Universe
-from app.data.store import TableSpec, connect, sql_timestamp, store_dir, table_source
+from app.data.store import (
+    TableSpec,
+    connect,
+    memory_source,
+    sql_timestamp,
+    store_dir,
+    table_source,
+)
 from app.data.tables import TABLES
 from app.data.timeutil import ET, to_utc
 
@@ -128,14 +137,18 @@ class PointInTimeView:
             t.name: t for t in (TABLES.values() if tables is None else tables)
         }
         self._log: list[AccessRecord] = []
-        self._connection = connect()
-        for spec in self._tables.values():
-            files = (
-                None if self._version is None else self._version.paths(store, spec.name)
-            )
+        specs = self._tables.values()
+        if self._version is None:
+            self._connection = connect()
+            sources = {spec.name: table_source(store, spec) for spec in specs}
+        else:
+            self._connection = versions.connect_version(store, self._version, specs)
+            sources = {spec.name: memory_source(spec) for spec in specs}
+        for name, source in sources.items():
+            # TEMP, so it's this connection's alone: pinned views share their tables.
             self._connection.execute(
-                f"CREATE VIEW {spec.name} AS SELECT * FROM "
-                f"{table_source(store, spec, files)} WHERE {self._row_filter()}"
+                f"CREATE TEMP VIEW {name} AS SELECT * FROM {source} "
+                f"WHERE {self._row_filter()}"
             )
 
     def _row_filter(self) -> str:
