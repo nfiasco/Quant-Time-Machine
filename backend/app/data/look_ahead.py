@@ -36,7 +36,7 @@ from app.data.sources import metrics
 from app.data.sources.edgar import FORM_FAMILIES
 from app.data.store import store_dir
 from app.data.timeutil import to_utc
-from app.data.view import PointInTimeView, _filing, _fundamental
+from app.data.view import PointInTimeView, _each_filing_once, _filing, _fundamental
 
 
 class LookAhead:
@@ -95,7 +95,8 @@ class LookAhead:
         """The first original 10-K, 10-Q, and 8-K EDGAR accepted after the knowledge
         time, by form family, each None if our data has none. At 09:30 ET on June 5,
         2020, Apple's next 10-Q is the one for the quarter ended June 27, accepted on
-        July 30. The filings of every CIK the security has had are searched."""
+        July 30. The filings of every CIK the security has had are searched, and one
+        that two of them made together is under the CIK `security` has."""
         found: dict[str, Filing | None] = dict.fromkeys(FORM_FAMILIES)
         ciks = self._view._ciks(security.security_id, security.cik)
         if not ciks:
@@ -109,17 +110,18 @@ class LookAhead:
                 ),
                 params=[*ciks, *forms, self.knowledge_time],
                 latest_per_key=True,
-                order_by="available_at, accession_number",
-                limit=1,
+                order_by="available_at, accession_number, cik DESC",
+                limit=len(ciks),  # enough for one filing, at a row for each CIK
             )
-            found[family] = _filing(security, rows[0]) if rows else None
+            first = _each_filing_once(rows, security.cik)[:1]
+            found[family] = _filing(security, first[0]) if first else None
         return found
 
     def later_amendments(self, security: Security, limit: int = 10) -> list[Filing]:
         """Amendments EDGAR accepted after the knowledge time to filings it had accepted
         by then, oldest first, at most `limit`: a 10-Q/A that changed a 10-Q a reader
         at the knowledge time could see. An amendment whose original came later too, or
-        isn't known, isn't listed."""
+        isn't known, isn't listed. CIKs work as in `next_filings`."""
         if limit < 1:
             raise ValueError(f"limit must be at least 1, not {limit}")
         ciks = self._view._ciks(security.security_id, security.cik)
@@ -135,10 +137,13 @@ class LookAhead:
             ),
             params=[*ciks, self.knowledge_time, *ciks, self.knowledge_time],
             latest_per_key=True,
-            order_by="available_at, accession_number",
-            limit=limit,
+            order_by="available_at, accession_number, cik DESC",
+            limit=limit * len(ciks),
         )
-        return [_filing(security, row) for row in rows]
+        return [
+            _filing(security, row)
+            for row in _each_filing_once(rows, security.cik)[:limit]
+        ]
 
     def later_versions(self, observation: MacroObservation) -> list[MacroObservation]:
         """The versions of a macro observation published after the knowledge time,

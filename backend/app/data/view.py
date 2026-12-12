@@ -591,7 +591,9 @@ class PointInTimeView:
         like SPY, which files none.
 
         The ticker is resolved at the knowledge time (see `resolve_ticker`), and the
-        filings of every CIK the security had by then are searched.
+        filings of every CIK the security had by then are searched. One that two of them
+        made together is under the security's own CIK then: the 10-K for 2015, from
+        Google Inc. and Alphabet, is Alphabet's.
         """
         filings = self._filings(ticker, [form], include_amendments, limit=1)
         return filings[0] if filings else None
@@ -605,8 +607,9 @@ class PointInTimeView:
     ) -> list[Filing]:
         """A security's filings accepted by the knowledge time, newest first.
 
-        The form families and amendments work as in `get_latest_filing_as_of`, and at
-        most `limit` filings come back. `forms` can also be one family, such as "10-Q".
+        The form families, amendments, and CIKs work as in `get_latest_filing_as_of`.
+        Each filing comes once, and at most `limit` of them do. `forms` can also be one
+        family, such as "10-Q".
         """
         if isinstance(forms, str):
             forms = [forms]
@@ -644,10 +647,13 @@ class PointInTimeView:
             ),
             params=[*ciks, *members],
             latest_per_key=True,
-            order_by="available_at DESC, accession_number DESC",
-            limit=limit,
+            order_by="available_at DESC, accession_number DESC, cik DESC",
+            limit=limit * len(ciks),  # enough, at a row for each CIK
         )
-        return [_filing(security, row) for row in rows]
+        return [
+            _filing(security, row)
+            for row in _each_filing_once(rows, security.cik)[:limit]
+        ]
 
     def _ciks(self, security_id: str, cik: int | None = None) -> list[int]:
         """Every CIK a security had by the knowledge time, such as Google Inc.'s and
@@ -1079,6 +1085,22 @@ def _sec_security(row: Mapping[str, Any]) -> Security:
         source=row["source"],
         source_ref=row["source_ref"],
     )
+
+
+def _each_filing_once(
+    rows: Iterable[Mapping[str, Any]], cik: int | None
+) -> list[Mapping[str, Any]]:
+    """One company's `filings` rows with each filing once, in the same order.
+
+    A filing that two of its CIKs made together has a row under each, accepted at the
+    same time, as the 10-K for 2015 has under Google Inc.'s and Alphabet's. The one kept
+    is under `cik`, the company's own, or else the first.
+    """
+    kept: dict[str, Mapping[str, Any]] = {}
+    for row in rows:
+        if row["accession_number"] not in kept or row["cik"] == cik:
+            kept[row["accession_number"]] = row
+    return list(kept.values())
 
 
 def _filing(security: Security, row: Mapping[str, Any]) -> Filing:
