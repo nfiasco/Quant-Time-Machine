@@ -111,7 +111,7 @@ backend/
 │   ├── data/           # Point-in-time data layer (see below)
 │   └── backtest/       # The backtest engine (see below)
 ├── spikes/             # Experiments behind the data, storage, and hosting decisions (not app code)
-├── scripts/            # Deploy tools: the smoke test and the store upload (S15.1)
+├── scripts/            # Deploy tools: the smoke test and the store upload (S15.1), and the performance baseline (S15.2)
 ├── tests/              # pytest tests, plus fixtures/ (small committed tables)
 ├── data/               # DATA_DIR: downloads, the local store, and saved runs (git-ignored; created when needed)
 ├── Dockerfile          # The API's image (S1.6, D4), which Railway builds and runs
@@ -502,20 +502,21 @@ The API runs on Railway's Hobby plan (D4) at <https://quant-time-machine-api.up.
 
 ## Performance baseline (S15.2)
 
-[`scripts/timing_baseline.py`](scripts/timing_baseline.py) times single as-of lookups against NFR-5's target of 300 ms. It asks about June 5, 2020 at 09:30 ET: the snapshot for AAPL and UNRATE, UNRATE and its revisions, Apple's filings, and its fundamentals. It prints a Markdown table of each request's p50 and p95 in milliseconds. From `backend/`:
+[`scripts/timing_baseline.py`](scripts/timing_baseline.py) times the app against NFR-5's targets: a single as-of lookup under 300 ms, and the canonical backtest under 60 seconds. The results, where the time goes, and the issues that follow are in [`doc/research/performance-baseline.md`](../doc/research/performance-baseline.md). Run it before and after a change meant to make something faster. From `backend/`:
 
 ```bash
-uv run python scripts/timing_baseline.py                            # in process, on DATA_DIR's store
-uv run python scripts/timing_baseline.py --repeat 50 --cache        # time repeats from the cache
-uv run python scripts/timing_baseline.py --url http://localhost:8000  # a running API
+uv run python scripts/timing_baseline.py              # lookups, in process, on DATA_DIR's store
+uv run python scripts/timing_baseline.py --url https://quant-time-machine-api.up.railway.app
+uv run python scripts/timing_baseline.py --backtest   # the canonical backtest: about 3 minutes a run
 ```
 
-- In process, the cache of as-of answers is off unless you pass `--cache`, so each request reads the store.
-- The script is read-only. It writes nothing to the store or to `DATA_DIR/runs`.
-- With no local store, it prints a message and exits 0. It exits 1 if a request doesn't answer 200.
-- It doesn't time the canonical backtest.
+- **Lookups** are requests the web app sends, as of June 5, 2020 at 09:30 ET: a macro value, filings, fundamentals, the catalogs, and snapshots of one, two, and ten companies. It prints each one's p50 and p95. `--repeat` sets how many are timed (20 by default).
+- **Each request asks about its own microsecond,** because the API caches its answers and repeating one would time the cache. `--cache` times that instead.
+- **The backtest** is the run the API makes, timed whole and by part, with its reads by table. Its results must match the same run in `DATA_DIR/runs`, if there's one, so it also catches a change that made the engine faster but different.
+- **It changes nothing:** it only reads the store, and saves its runs to a temporary folder. With no local store, it says so and exits 0.
+- **It exits 1** if a request doesn't answer 200 or the results differ, but not when a target is missed.
 
-[`tests/test_timing_baseline.py`](tests/test_timing_baseline.py) runs its requests against the fixture store, with no network calls.
+[`tests/test_timing_baseline.py`](tests/test_timing_baseline.py) runs it on the fixture store and the toy market, with no network calls.
 
 ## Spikes
 
