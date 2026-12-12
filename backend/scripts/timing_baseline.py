@@ -7,7 +7,7 @@ From backend/:
     uv run python scripts/timing_baseline.py              # lookups, on DATA_DIR's store
     uv run python scripts/timing_baseline.py --cache      # the same, from the API's cache
     uv run python scripts/timing_baseline.py --url https://quant-time-machine-api.up.railway.app
-    uv run python scripts/timing_baseline.py --backtest   # about 3 minutes a run
+    uv run python scripts/timing_baseline.py --backtest   # over a minute a run
 
 **Lookups** are requests the web app sends, as of June 5, 2020 at 09:30 ET, the acceptance
 example in doc/reference/time-model.md: a macro value and its revisions, a company's
