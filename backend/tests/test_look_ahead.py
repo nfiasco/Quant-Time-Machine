@@ -8,9 +8,11 @@ import pytest
 
 from app.data.errors import NotFoundError
 from app.data.look_ahead import LookAhead
+from app.data.records import Filing
 from app.data.timeutil import parse_knowledge_time
 from app.data.view import PointInTimeView
 from tests.fixture_loader import FIXTURE_DATA_VERSION, FIXTURE_INGESTED_AT
+from tests.toy_market import add_filing, add_security
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 APP_DIR = BACKEND_DIR / "app"
@@ -85,6 +87,34 @@ def test_reads_find_what_came_later(fixture_store: Path) -> None:
             "0000320193-20-900001"
         ]
         assert [v.value for v in ahead.later_versions(may)] == [13.2]
+
+
+def test_a_filing_two_ciks_made_together_comes_once(store_dir: Path) -> None:
+    # A made-up company on its second CIK, whose 10-K and its amendment are under both.
+    add_security(store_dir, "acme", "ACME", listed=date(2005, 1, 3), cik=101)
+    add_security(store_dir, "acme", "ACME", listed=date(2015, 10, 2), cik=102)
+    accepted = datetime(2016, 2, 11, 21, tzinfo=UTC)
+    amended = datetime(2016, 3, 29, 20, tzinfo=UTC)
+    for cik in (101, 102):
+        add_filing(store_dir, cik, "JOINT-10K", accepted, form="10-K")
+        add_filing(
+            store_dir, cik, "JOINT-10KA", amended, form="10-K/A", amends="JOINT-10K"
+        )
+
+    def later(as_of: str) -> tuple[Filing | None, list[Filing]]:
+        moment = parse_knowledge_time(as_of)
+        with (
+            PointInTimeView(moment, store=store_dir) as view,
+            LookAhead(moment, store=store_dir) as ahead,
+        ):
+            acme = view.resolve_ticker("ACME")
+            return ahead.next_filings(acme)["10-K"], ahead.later_amendments(acme)
+
+    annual, _ = later("2016-02-01")
+    assert annual is not None
+    assert (annual.accession_number, annual.cik) == ("JOINT-10K", 102)
+    _, amendments = later("2016-03-01")
+    assert [(f.accession_number, f.cik) for f in amendments] == [("JOINT-10KA", 102)]
 
 
 def test_no_canary_row_is_ever_returned(fixture_store: Path) -> None:

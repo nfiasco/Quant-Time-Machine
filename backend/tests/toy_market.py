@@ -8,6 +8,7 @@ toy securities are members of `starter_large_caps` in a store that holds nothing
     add_member(store, "alpha")
     add_bars(store, "alpha", steps(date(2021, 1, 4), date(2021, 4, 30), {...}))
     add_revenue(store, 1, {date(2020, 9, 30): 100.0, date(2020, 12, 31): 110.0})
+    add_filing(store, 1, "TOY-Q3", datetime(2020, 11, 9, 21, tzinfo=UTC))
     add_release(store, "UNRATE", date(2020, 5, 1), 13.3, vintage=date(2020, 6, 5))
 
 `canonical_market(store)` is a whole market that the canonical spec's own signals can
@@ -16,7 +17,7 @@ that spec over those months (S8.4).
 
 Each row becomes known as ingestion would make it known: a security's identity and a
 membership at 00:00 ET on their dates, a bar or an action at its session's close, a
-revenue fact at its filing's acceptance, and a macro observation at its release's time
+filing or a revenue fact at its acceptance, and a macro observation at its release's time
 on its vintage date (doc/reference/time-model.md, rules 4 to 8). Only poisoned-future
 tests move a bar or an action, with `known_at`, to a time after the one it describes.
 """
@@ -32,6 +33,7 @@ from app.data.sources.alfred import SERIES, vintage_known_at
 from app.data.store import write_rows
 from app.data.tables import (
     CORPORATE_ACTIONS,
+    FILINGS,
     MACRO_OBSERVATIONS,
     PRICE_BARS,
     SECURITIES,
@@ -251,6 +253,43 @@ def add_revenue(
         add_fact(
             store, cik, date(end.year, end.month - 2, 1), end, value, accepted=accepted
         )
+
+
+def add_filing(
+    store: Path,
+    cik: int,
+    accession: str,
+    accepted: datetime,
+    *,
+    form: str = "10-Q",
+    amends: str | None = None,
+) -> None:
+    """A filing that EDGAR accepted at `accepted`, known from then. `amends` is the
+    accession number of the one an amendment changes. A filing that two companies made
+    together has a row under each one's CIK, so add it once for each."""
+    write_rows(
+        store,
+        FILINGS,
+        [
+            {
+                "cik": cik,
+                "accession_number": accession,
+                "form": form,
+                "filing_date": accepted.date(),
+                "period_of_report": None,
+                "is_amendment": form.endswith("/A"),
+                "amends": amends,
+                "primary_document": None,
+                "items": None,
+                "acceptance_raw": None,
+                "source": "edgar",
+                "source_ref": f"made up: {accession}",
+                "available_at": accepted,
+                "time_assumed": False,
+            }
+        ],
+        now=INGESTED_AT,
+    )
 
 
 def add_release(

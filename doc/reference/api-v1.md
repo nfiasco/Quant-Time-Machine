@@ -215,6 +215,7 @@ The latest filing of one form type that EDGAR had accepted by the knowledge time
 - **`available_at` is EDGAR's acceptance time**, corrected for the offset bug in EDGAR's JSON (time-model rule 5).
 - **`filing_date` is for display only.** It's the next business day for filings accepted after 5:30 PM ET, as here, so never use it for timing.
 - **`amends`** is the accession number of the filing an amendment changes, when it's known, and `null` otherwise.
+- **Each filing appears once,** even one that two of a company's CIKs made together. Google Inc. and Alphabet both filed the 10-K for 2015, so EDGAR has it under each. `cik` and the URLs are then the company's own at the knowledge time, here Alphabet's. This holds for every endpoint that returns filings.
 
 When nothing was filed yet, `data` is `null`. Facebook went public on May 18, 2012, so on May 21 it hadn't filed a 10-Q. `GET /v1/filings/FB/latest?as_of=2012-05-21` returns:
 

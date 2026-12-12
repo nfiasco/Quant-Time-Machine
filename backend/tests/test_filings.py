@@ -8,9 +8,10 @@ from app.data.errors import NotFoundError
 from app.data.records import Filing
 from app.data.sources import securities
 from app.data.store import write_rows
-from app.data.tables import FILINGS, SECURITIES
+from app.data.tables import SECURITIES
 from app.data.timeutil import parse_knowledge_time
 from app.data.view import PointInTimeView
+from tests.toy_market import add_filing, add_security
 
 # The fixture filings are real Apple and Facebook rows from EDGAR, plus one made-up
 # 10-Q/A (tests/fixtures/filings.csv).
@@ -166,45 +167,66 @@ def test_forms_match_in_any_case(fixture_store: Path) -> None:
     assert listed(fixture_store, "2020-06-05", forms="10-q") == [Q2_2020, Q1_2020]
 
 
-def test_every_cik_the_security_had_is_searched(store_dir: Path) -> None:
-    # Alphabet replaced Google Inc. as the filer on 2015-10-02, under the same tickers.
+GOOGLE, ALPHABET = 1288776, 1652044
+"""Alphabet replaced Google Inc. as the filer on 2015-10-02, under the same tickers."""
+
+
+@pytest.fixture
+def google_store(store_dir: Path) -> Path:
+    """Google's and Alphabet's identities, as curated, and a 10-Q from each."""
     write_rows(store_dir, SECURITIES, securities.curated_rows(securities.CURATED))
+    add_filing(store_dir, GOOGLE, "GOOGLE-Q2", utc(2015, 7, 23, 20))
+    add_filing(store_dir, ALPHABET, "ALPHABET-Q3", utc(2015, 10, 29, 20))
+    return store_dir
 
-    def made_up_10q(cik: int, accession: str, accepted: datetime) -> dict[str, object]:
-        return {
-            "cik": cik,
-            "accession_number": accession,
-            "form": "10-Q",
-            "filing_date": accepted.date(),
-            "period_of_report": None,
-            "is_amendment": False,
-            "amends": None,
-            "primary_document": None,
-            "items": None,
-            "acceptance_raw": None,
-            "source": "edgar",
-            "source_ref": f"made up: {accession}",
-            "available_at": accepted,
-            "time_assumed": False,
-        }
 
-    write_rows(
-        store_dir,
-        FILINGS,
-        [
-            made_up_10q(1288776, "GOOGLE-Q2", utc(2015, 7, 23, 20)),
-            made_up_10q(1652044, "ALPHABET-Q3", utc(2015, 10, 29, 20)),
-        ],
-    )
-
-    assert listed(store_dir, "2015-09-01", "GOOGL") == ["GOOGLE-Q2"]
-    with view_at(store_dir, "2015-11-02") as view:
+def test_every_cik_the_security_had_is_searched(google_store: Path) -> None:
+    assert listed(google_store, "2015-09-01", "GOOGL") == ["GOOGLE-Q2"]
+    with view_at(google_store, "2015-11-02") as view:
         filings = view.list_filings_as_of("GOOGL")
     assert [(f.accession_number, f.cik) for f in filings] == [
-        ("ALPHABET-Q3", 1652044),
-        ("GOOGLE-Q2", 1288776),
+        ("ALPHABET-Q3", ALPHABET),
+        ("GOOGLE-Q2", GOOGLE),
     ]
     assert {f.company_name for f in filings} == {"Alphabet Inc."}  # the name then
+
+
+def test_a_filing_two_ciks_made_together_is_listed_once(google_store: Path) -> None:
+    # As Google Inc. and Alphabet did the 10-K for 2015. It's under the company's own
+    # CIK at the knowledge time, Alphabet's, and counts once toward the limit.
+    for cik in (GOOGLE, ALPHABET):
+        add_filing(google_store, cik, "JOINT-10K", utc(2016, 2, 11, 21), form="10-K")
+
+    with view_at(google_store, "2016-02-29") as view:
+        everything = view.list_filings_as_of("GOOGL")
+        newest_two = view.list_filings_as_of("GOOGL", limit=2)
+        annual = view.get_latest_filing_as_of("GOOGL", "10-K")
+
+    assert [(f.accession_number, f.cik) for f in everything] == [
+        ("JOINT-10K", ALPHABET),
+        ("ALPHABET-Q3", ALPHABET),
+        ("GOOGLE-Q2", GOOGLE),
+    ]
+    assert newest_two == everything[:2]
+    assert annual == everything[0]
+    assert f"/edgar/data/{ALPHABET}/" in annual.index_url
+
+
+def test_a_filing_two_former_ciks_made_is_under_the_higher(store_dir: Path) -> None:
+    # A made-up company now on its third CIK. Neither filer is its own any more, so all
+    # that matters is that the choice is always the same.
+    for cik, listed_on in [
+        (101, date(2005, 1, 3)),
+        (102, date(2010, 1, 4)),
+        (103, date(2020, 1, 2)),
+    ]:
+        add_security(store_dir, "acme", "ACME", listed=listed_on, cik=cik)
+    for cik in (101, 102):
+        add_filing(store_dir, cik, "JOINT-Q1", utc(2015, 5, 1, 20))
+
+    with view_at(store_dir, "2021-01-04") as view:
+        filings = view.list_filings_as_of("ACME")
+    assert [(f.accession_number, f.cik) for f in filings] == [("JOINT-Q1", 102)]
 
 
 def test_reads_are_in_the_access_log(fixture_store: Path) -> None:
