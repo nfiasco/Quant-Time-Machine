@@ -18,21 +18,37 @@ Bold misses its target. Both misses have the same cause: many small queries, eac
 
 ## Since then
 
-**2026-12-11, with the store in memory ([#228](https://github.com/nfiasco/Quant-Time-Machine/issues/228)).** A view pinned to a data version now reads tables that the process loads once, on one DuckDB thread. Measured the same evening, on the same laptop and data:
+**2026-12-11, with the store in memory ([#228](https://github.com/nfiasco/Quant-Time-Machine/issues/228)).** A view pinned to a data version now reads tables that the process loads once, on one DuckDB thread. Measured the same evening as the baseline, with the same data and the same requests. The server's earlier backtest is 2026-11-29's:
 
-| On the laptop | Baseline | Now |
-| --- | ---: | ---: |
-| Single lookups (p95) | 11–34 ms | 5–13 ms |
-| The Time Machine's example (p95) | 223 ms | 93 ms |
-| The largest snapshot, of ten companies (p95) | **954 ms** | **408 ms** |
-| The canonical backtest, the median of three runs | **182 s** | **77 s** |
-| Its CPU time | 725 s | 77 s |
-| Memory at its peak | 387 MB | 441 MB |
+| | Laptop, before | Now | Deployed API, before | Now |
+| --- | ---: | ---: | ---: | ---: |
+| Single lookups (p95) | 11–34 ms | 5–13 ms | 170–246 ms | 39–75 ms |
+| A snapshot of one company (p95) | 124 ms | 53 ms | **527 ms** | 192 ms |
+| The Time Machine's example, of two companies (p95) | 223 ms | 93 ms | **715 ms** | **456 ms** |
+| The largest snapshot, of ten companies (p95) | **954 ms** | **408 ms** | **2,675 ms** | **1,942 ms** |
+| The canonical backtest | **182 s** | **77 s** | **368 s** | **300 s** |
+| Its CPU time | 725 s | 77 s | About 850 s | About 290 s |
+| Memory at its peak | 387 MB | 441 MB | 0.44 GB | 0.50 GB |
 
-- **The results are the same,** byte for byte, as the saved run's.
-- **Loading takes 0.1 s,** once in a process: the first request took 176 ms, and the next 5 ms.
-- **What's left of the run:** its 60,642 queries take 35 s, the audit 15 s, checking and logging the rows 14 s, and the signals, returns, and the rest of the loop 12 s. Batching the reads ([#229](https://github.com/nfiasco/Quant-Time-Machine/issues/229)) is next.
-- **The deployed API isn't measured yet.** It needs this change deployed first.
+- **The results are the same.** On the laptop, the run's files match the saved run's, byte for byte. On the server, the same spec under another name gave the saved run's results, holdings, and trades.
+- **Loading takes 0.1 s on the laptop,** once in a process: the first request took 176 ms, and the next 5 ms.
+- **The server's slowest requests are now close to its typical ones.** A single lookup's p95 there was 2.5 to 3 times its p50, and it's now at most 1.3 times.
+- **What's left of the laptop's run:** its 60,642 queries take 35 s, the audit 15 s, checking and logging the rows 14 s, and the signals, returns, and the rest of the loop 12 s.
+
+**Why the server's backtest gained so little.** It needs a third of the CPU time it did. But before, DuckDB spread that work over two to three cores, and now one core does it all, and one core there is slow at this work. A check inside the container timed the spec's 12 decisions of 2020, on one DuckDB thread:
+
+| | Laptop | Server | Times as long |
+| --- | ---: | ---: | ---: |
+| DuckDB's queries | 2.3 s | 11.5 s | 5.0 |
+| Checking and logging their rows | 1.0 s | 3.3 s | 3.3 |
+| Audit summaries | 1.1 s | 2.8 s | 2.5 |
+| Signals, returns, and the rest of the loop | 0.8 s | 2.3 s | 2.9 |
+| All of it | 5.2 s | 20.2 s | 3.9 |
+
+- **It isn't only the processor.** A plain Python loop takes about 1.75 times as long there, on an AMD EPYC 9655, and the CPU limit never held the run back. We don't know yet what else slows the queries.
+- **One DuckDB thread is the fastest there too:** two took 22.1 s, and four 21.9 to 22.3 s. Four is what DuckDB starts by default, one for each vCPU the service may use.
+
+**What it means for 60 seconds.** On the laptop, batching the reads ([#229](https://github.com/nfiasco/Quant-Time-Machine/issues/229)) should be enough. It should help the server more, since queries are 57% of its run. But everything else would still take about 130 s there (estimated), and halving the audit ([#231](https://github.com/nfiasco/Quant-Time-Machine/issues/231)) would save about 20 s of that. So the issues filed so far don't bring the server to the target: it needs the cause of that slowness found, less work for each decision, or a target that says it's for a laptop.
 
 The rest of this page is the baseline, as it was measured before that change.
 
@@ -72,7 +88,7 @@ In milliseconds, with the API working out every answer:
 
 - **The cache hides this from everyone but the first to ask.** A repeat takes 16 to 20 ms from the deployed API, nearly all of it the network. But the cache answers one exact request, so whoever picks a new moment, or other companies, waits for the numbers above.
 - **A snapshot is many lookups in one request.** It takes 29 queries for one company and one series, 56 for the Time Machine's example, and 256 for ten companies and two series. Half of them read `securities`, because every read function resolves the company's ticker and CIKs again.
-- **On the server, some requests take far longer than most.** A single lookup's p95 there is about 2.5 to 3 times its p50, while on the laptop it's within a quarter. The network isn't why: `/health` has a p95 of 21 ms. We haven't found the cause. One thing to check is how many threads DuckDB starts there ([#228](https://github.com/nfiasco/Quant-Time-Machine/issues/228)).
+- **On the server, some requests take far longer than most.** A single lookup's p95 there is about 2.5 to 3 times its p50, while on the laptop it's within a quarter. The network isn't why: `/health` has a p95 of 21 ms. We haven't found the cause, but it went away with the store in memory ([above](#since-then)).
 
 ## The canonical backtest
 
@@ -138,7 +154,7 @@ The in-memory runs gave byte-identical results.
 | And the reads batched (#229) | About 50 s | Estimated: 42 of the 77 s aren't queries, and the few queries left should take under 10 s |
 | And the audit halved (#231) | About 43 s | Estimated |
 
-So a laptop should meet the target with the first two issues. The server is less certain. At twice the laptop's time, as now, it would still need about 100 s. But it also has fewer CPUs, and CPU time is what these changes cut most, so measure it again before planning more.
+So a laptop should meet the target with the first two issues. The server is less certain. At twice the laptop's time, as now, it would still need about 100 s. But it also has fewer CPUs, and CPU time is what these changes cut most, so measure it again before planning more. *Measured since:* the server gained much less than the laptop ([why](#since-then)).
 
 ## Limits
 
